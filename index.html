@@ -45,11 +45,19 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="style.css?v=20261129a" />
+  <link rel="stylesheet" href="style.css?v=20261129b" />
 </head>
 <body>
   <!-- קנבס קונפטי לחגיגת פתרון נכון -->
   <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- סרגל מצב התנסות לבדיקה (?preview=day1) — מוסתר בקישור הרגיל -->
+  <div id="preview-banner" class="preview-banner" hidden role="status" aria-live="polite">
+    <div class="container preview-banner__inner">
+      <span class="preview-banner__badge">🧪 קישור בדיקה · יום א' פתוח</span>
+      <span>כך בדיוק ייראה האתר לתלמידים ביום הראשון! אפשר לבחור כיתה, להקליד שם ולפתור את חידת יום א' (הניקוד מוצג כאן לתצוגה בלבד ואינו נשמר בתחרות האמיתית).</span>
+    </div>
+  </div>
 
   <!-- סרגל מצב בדיקה למורה (מוסתר כברירת מחדל) -->
   <div id="teacher-banner" class="teacher-banner" hidden role="status" aria-live="polite">
@@ -991,6 +999,6 @@
   <!-- הודעת טוסט עדינה למשובים מהירים -->
   <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=20261129a"></script>
+  <script src="script.js?v=20261129b"></script>
 </body>
 </html>

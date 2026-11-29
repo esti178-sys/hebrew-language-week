@@ -3552,6 +3552,34 @@ input {
   }
 }
 
+.preview-banner {
+  background: linear-gradient(90deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff;
+  font-size: 0.9rem;
+  border-bottom: 2px solid var(--mustard-400);
+}
+
+.preview-banner__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  padding-block: 0.6rem;
+}
+
+.preview-banner__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background-color: var(--mustard-400);
+  color: var(--navy-950);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
 /* ==========================================================================
    התאמה להדפסה ושמירה כ-PDF — מדפיס רק את התעודה בגודל מלא ונקי
    ========================================================================== */
@@ -3571,6 +3599,7 @@ input {
   }
 
   .confetti-canvas,
+  .preview-banner,
   .teacher-banner,
   .teacher-report,
   .board-overlay,

@@ -651,6 +651,10 @@ function hasValidStudentName() {
   return state.certProfile.name.trim().length >= 2;
 }
 
+// מצב קישור בדיקה (?preview=day1) — מדמה את יום א' (17.12) להתנסות מלאה בלי לשמור בענן
+const PREVIEW_MODE = new URLSearchParams(window.location.search).get('preview') || '';
+const IS_DAY1_PREVIEW = PREVIEW_MODE === 'day1';
+
 // --- עזרי תאריכים (בזמן מקומי בלבד) ---
 
 function parseLocalDate(isoDateStr) {
@@ -659,6 +663,9 @@ function parseLocalDate(isoDateStr) {
 }
 
 function getTodayStart() {
+  if (IS_DAY1_PREVIEW && CONFIG.dayDates[0]) {
+    return parseLocalDate(CONFIG.dayDates[0]);
+  }
   const now = new Date();
   return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
 }
@@ -749,6 +756,18 @@ function ensureClassEntry(cls) {
 function loadStateFromStorage() {
   state.deviceId = getOrCreateDeviceId();
   state.classScores = createEmptyScoresMap();
+
+  // בקישור בדיקה (?preview=day1) מתחילים תמיד נקי בלי לטעון או לנעול מידע מהדפדפן
+  if (IS_DAY1_PREVIEW) {
+    try {
+      if (localStorage.getItem(STORAGE_KEYS.SOUND_ENABLED) === 'false') {
+        state.soundEnabled = false;
+      }
+    } catch {
+      // התעלמות שקטה
+    }
+    return;
+  }
 
   try {
     const rawSolved = localStorage.getItem(STORAGE_KEYS.SOLVED);
@@ -847,8 +866,8 @@ function loadStateFromStorage() {
 }
 
 function saveLocalState() {
-  // במצב בדיקה למורה לא שומרים פרטים או נקודות בדפדפן, כדי שלא יישארו אחרי היציאה!
-  if (state.teacherMode) {
+  // במצב בדיקה למורה או בקישור התנסות (?preview=day1) לא שומרים פרטים או נקודות בדפדפן!
+  if (state.teacherMode || IS_DAY1_PREVIEW) {
     try {
       localStorage.setItem(STORAGE_KEYS.SOUND_ENABLED, String(state.soundEnabled));
     } catch {
@@ -1029,6 +1048,16 @@ function updateCloudSyncLabels() {
 }
 
 async function initCloudSync() {
+  // בקישור בדיקה (?preview=day1) מציגים ניקוד מקומי להתנסות בלי להזרים נתוני בדיקה לענן
+  if (IS_DAY1_PREVIEW) {
+    const syncPill = document.getElementById('leaderboard-sync-pill');
+    if (syncPill) {
+      syncPill.textContent = "מצב התנסות לבדיקה · יום א'";
+      syncPill.classList.remove('is-live');
+    }
+    return;
+  }
+
   const sheetsOn = hasSheetsConfigured();
   if (sheetsOn) {
     state.cloudSyncMode = 'sheets';
@@ -1122,8 +1151,8 @@ function applyRemoteScoresSnapshot(remoteMap) {
 async function recordClassPoints({ className, riddleId, points, studentName }) {
   if (!className || !points) return;
 
-  // במצב בדיקה למורה: עדכון מקומי בלבד לתצוגה, לא נשלח ניקוד אמיתי לענן!
-  if (state.teacherMode || !firebaseApi) {
+  // במצב בדיקה למורה או בקישור התנסות (?preview=day1): עדכון מקומי בלבד לתצוגה, לא נשלח לענן!
+  if (state.teacherMode || IS_DAY1_PREVIEW || !firebaseApi) {
     const entry = ensureClassEntry(className);
     entry.total += points;
     entry.solves += 1;
@@ -1133,7 +1162,7 @@ async function recordClassPoints({ className, riddleId, points, studentName }) {
     renderLeaderboard();
     renderTeacherReportTable();
     renderBoardMode();
-    if (state.teacherMode) return;
+    if (state.teacherMode || IS_DAY1_PREVIEW) return;
   }
 
   const cleanName = (studentName || '').trim() || 'תלמיד/ה';
@@ -3585,6 +3614,11 @@ function bindEvents() {
 
 function initApp() {
   loadStateFromStorage();
+
+  if (IS_DAY1_PREVIEW) {
+    const previewBanner = document.getElementById('preview-banner');
+    if (previewBanner) previewBanner.hidden = false;
+  }
 
   // מילת היום מתחילה אוטומטית לפי היום הנוכחי של השבוע
   state.wordIndex = (getCurrentCompetitionDayId() - 1) % CONFIG.wordsOfTheDay.length;
