@@ -45,7 +45,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="style.css?v=20261125f" />
+  <link rel="stylesheet" href="style.css?v=20261129a" />
 </head>
 <body>
   <!-- קנבס קונפטי לחגיגת פתרון נכון -->
@@ -293,7 +293,7 @@
 
         <div id="countdown-live-msg" class="countdown-live" hidden>
           <p class="countdown-live__title">היום הוא יום השיא! 🎊</p>
-          <p class="countdown-live__sub">הלו"ז, משחק הניבים ומחולל התעודה מחכים לכם למטה.</p>
+          <p class="countdown-live__sub">הלו"ז, אתגר המצאת המילה ומחולל התעודה מחכים לכם למטה.</p>
           <a href="#peak-day-section" class="btn btn--mustard btn--sm">למתחם יום השיא</a>
         </div>
 
@@ -446,7 +446,55 @@
       </div>
     </section>
 
-    <!-- מקטע 4: מתחם יום השיא (יום ז') -->
+    <!-- מקטע 4: משחק הניבים של יום ו' (נפתח אוטומטית ב-23.12, בנפרד מיום השיא) -->
+    <section class="section section--compact" id="idiom-day6-section" aria-labelledby="idiom-day6-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="peak-kicker">🎮 משחק בונוס · יום ו' (23.12)</span>
+            <h2 class="section-head__title" id="idiom-day6-title">משחק שידוך ניבים עבריים</h2>
+            <p class="section-head__desc">
+              משחק שפה קצר ומהנה שנפתח ביום השישי של שבוע השפה העברית — חברו בין כל ניב עברי לפירוש הנכון שלו!
+            </p>
+          </div>
+        </div>
+
+        <!-- מצב נעול של משחק הניבים עד יום ו' (23.12) -->
+        <div id="idiom-locked-panel" class="peak-locked" hidden>
+          <div class="peak-locked__icon" aria-hidden="true">🔒</div>
+          <h3 class="peak-locked__title">משחק שידוך הניבים ייפתח ביום ו' (23.12)!</h3>
+          <p class="peak-locked__desc" id="idiom-locked-desc">
+            המשחק ייפתח אוטומטית ביום השישי לשבוע השפה העברית. בינתיים המשיכו לפתור את החידות היומיות!
+          </p>
+        </div>
+
+        <!-- משחק הניבים פתוח (מיום ו' 23.12 ואילך, או במצב בדיקה למורה) -->
+        <div class="panel mini-game-panel" id="idiom-game-panel">
+          <div class="mini-game__head">
+            <div>
+              <h3 class="panel__title">🧩 משחק יום ו': שידוך ניבים!</h3>
+              <p class="panel__sub">
+                בחרו ניב עברי מצד ימין ואז את הפירוש המתאים לו מצד שמאל — כמה מהר תפצחו את כל 6 הזוגות?
+              </p>
+            </div>
+            <div class="mini-game__stats">
+              <span class="mini-game__pill" id="match-score-pill">זוגות שנמצאו: 0 / 6</span>
+              <button type="button" id="match-reset-btn" class="btn btn--secondary btn--sm">
+                משחק חדש ↻
+              </button>
+            </div>
+          </div>
+
+          <div class="match-board">
+            <div class="match-col" id="match-idioms-col" aria-label="עמודת ניבים"></div>
+            <div class="match-col" id="match-meanings-col" aria-label="עמודת פירושים"></div>
+          </div>
+          <p class="match-feedback" id="match-feedback" hidden role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- מקטע 5: מתחם יום השיא (24.12) -->
     <section class="section section--peak" id="peak-day-section" aria-labelledby="peak-title">
       <div class="container">
         <div class="section-head section-head--peak">
@@ -454,7 +502,7 @@
             <span class="peak-kicker">🎉 האירוע המסכם</span>
             <h2 class="section-head__title" id="peak-title">מתחם יום השיא</h2>
             <p class="section-head__desc" id="peak-subtitle">
-              לו"ז פעילויות חגיגי, משחק "שידוך ניבים" מובנה ומחולל תעודת אלוף/ת העברית האישית שלכם.
+              לו"ז פעילויות חגיגי, אתגר המצאת מילה חדשה לבית ספר הראל ומחולל תעודת אלוף/ת העברית האישית שלכם.
             </p>
           </div>
         </div>
@@ -479,30 +527,6 @@
             <ol class="timeline" id="schedule-list">
               <!-- יאוכלס דינמית על ידי script.js -->
             </ol>
-          </div>
-
-          <!-- מיני-משחק מובנה ליום השיא: שידוך ניבים -->
-          <div class="panel mini-game-panel" id="idiom-game-panel">
-            <div class="mini-game__head">
-              <div>
-                <h3 class="panel__title">🧩 מיני-משחק ליום השיא: שידוך ניבים!</h3>
-                <p class="panel__sub">
-                  בחרו ניב עברי מצד ימין ואז את הפירוש המתאים לו מצד שמאל — כמה מהר תפצחו את כל 6 הזוגות?
-                </p>
-              </div>
-              <div class="mini-game__stats">
-                <span class="mini-game__pill" id="match-score-pill">זוגות שנמצאו: 0 / 6</span>
-                <button type="button" id="match-reset-btn" class="btn btn--secondary btn--sm">
-                  משחק חדש ↻
-                </button>
-              </div>
-            </div>
-
-            <div class="match-board">
-              <div class="match-col" id="match-idioms-col" aria-label="עמודת ניבים"></div>
-              <div class="match-col" id="match-meanings-col" aria-label="עמודת פירושים"></div>
-            </div>
-            <p class="match-feedback" id="match-feedback" hidden role="status" aria-live="polite"></p>
           </div>
 
           <!-- אתגר יום השיא: ממציאים מילה עברית חדשה לבית ספר הראל -->
@@ -967,6 +991,6 @@
   <!-- הודעת טוסט עדינה למשובים מהירים -->
   <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=20261125g"></script>
+  <script src="script.js?v=20261129a"></script>
 </body>
 </html>

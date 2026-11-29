@@ -1615,9 +1615,9 @@ function renderRoadmap() {
           ${peakUnlocked ? '🎉 המתחם פתוח!' : `${getLockSvg()}<span>ייפתח ב-${peakDateLabel}</span>`}
         </span>
       </div>
-      <h3 class="day-card__topic">לו"ז חגיגי, משחק שידוך ניבים ומחולל תעודת אלוף/ת העברית</h3>
+      <h3 class="day-card__topic">לו"ז חגיגי, אתגר המצאת מילה חדשה ומחולל תעודת אלוף/ת העברית</h3>
       <p class="day-card__desc">
-        האירוע המסכם של שבוע השפה העברית: משחקי שפה, חידונים כיתתיים ותעודה אישית מעוצבת להורדה ולהדפסה.
+        האירוע המסכם של שבוע השפה העברית: פעילויות בית־ספריות, המצאת מילה חדשה לבית ספר הראל ותעודה אישית מעוצבת להורדה ולהדפסה.
       </p>
     </div>
     <span class="day-card__cta">
@@ -2329,7 +2329,29 @@ function handleMatchClick(side, pairId, clickedEl) {
 
 // --- מתחם יום השיא ---
 
+function renderIdiomGameSection() {
+  // משחק שידוך הניבים נפתח ביום השישי (אינדקס 5 = 23.12) ולא קשור ליום השיא
+  const unlocked = isDayUnlocked(5);
+  const lockedPanel = document.getElementById('idiom-locked-panel');
+  const gamePanel = document.getElementById('idiom-game-panel');
+  const lockedDesc = document.getElementById('idiom-locked-desc');
+
+  if (lockedPanel) lockedPanel.hidden = unlocked;
+  if (gamePanel) gamePanel.hidden = !unlocked;
+
+  if (!unlocked && lockedDesc) {
+    const day6Date = formatFullHebrewDate(parseLocalDate(CONFIG.dayDates[5]));
+    lockedDesc.textContent = `המשחק ייפתח אוטומטית ב${day6Date} (יום ו' לאתגר). בינתיים המשיכו לפתור חידות ולצבור נקודות לכיתה!`;
+  }
+
+  if (unlocked && !state.matchGame.shuffledMeanings.length) {
+    resetIdiomMatchGame();
+  }
+}
+
 function renderPeakDaySection() {
+  renderIdiomGameSection();
+
   const unlocked = isDayUnlocked(6);
   const lockedPanel = document.getElementById('peak-locked-panel');
   const unlockedContent = document.getElementById('peak-unlocked-content');
@@ -2344,9 +2366,6 @@ function renderPeakDaySection() {
   }
 
   renderScheduleList();
-  if (!state.matchGame.shuffledMeanings.length) {
-    resetIdiomMatchGame();
-  }
   renderInventWordSection();
   updateCertificatePreview();
 }
