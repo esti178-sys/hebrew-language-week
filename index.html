@@ -45,7 +45,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="style.css?v=20261129b" />
+  <link rel="stylesheet" href="style.css?v=20261201a" />
 </head>
 <body>
   <!-- קנבס קונפטי לחגיגת פתרון נכון -->
@@ -301,7 +301,7 @@
 
         <div id="countdown-live-msg" class="countdown-live" hidden>
           <p class="countdown-live__title">היום הוא יום השיא! 🎊</p>
-          <p class="countdown-live__sub">הלו"ז, אתגר המצאת המילה ומחולל התעודה מחכים לכם למטה.</p>
+          <p class="countdown-live__sub">הלו"ז החגיגי ומחולל תעודת אלוף/ת העברית מחכים לכם למטה.</p>
           <a href="#peak-day-section" class="btn btn--mustard btn--sm">למתחם יום השיא</a>
         </div>
 
@@ -454,7 +454,95 @@
       </div>
     </section>
 
-    <!-- מקטע 4: משחק הניבים של יום ו' (נפתח אוטומטית ב-23.12, בנפרד מיום השיא) -->
+    <!-- מקטע 4: אתגר המצאת מילה חדשה (נפתח אוטומטית ביום ג' 20.12 לקראת תחרות הכיתות ויום השיא!) -->
+    <section class="section section--compact" id="invent-day3-section" aria-labelledby="invent-day3-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="peak-kicker">💡 אתגר השבוע · נפתח ביום ג' (20.12)</span>
+            <h2 class="section-head__title" id="invent-day3-title">ממציאים מילה חדשה לבית ספר הראל!</h2>
+            <p class="section-head__desc">
+              האתגר נפתח כבר ביום השלישי כדי שתספיקו לעבוד עליו בכיתות ולהתחרות על המילים המומצאות המקוריות ביותר לקראת ההכרזה ביום השיא!
+            </p>
+          </div>
+        </div>
+
+        <!-- מצב נעול של אתגר המצאת המילה עד יום ג' (20.12) -->
+        <div id="invent-locked-panel" class="peak-locked" hidden>
+          <div class="peak-locked__icon" aria-hidden="true">🔒</div>
+          <h3 class="peak-locked__title">אתגר המצאת מילה חדשה ייפתח ביום ג' (20.12)!</h3>
+          <p class="peak-locked__desc" id="invent-locked-desc">
+            האתגר ייפתח אוטומטית ביום השלישי לשבוע השפה העברית כדי שתספיקו להמציא מילים מקוריות ולהתחרות בין הכיתות!
+          </p>
+        </div>
+
+        <!-- טופס המצאת מילה פתוח (מיום ג' 20.12 ואילך, או במצב בדיקה למורה) -->
+        <div class="panel invent-word-panel" id="invent-word-panel">
+          <div class="panel__head">
+            <span class="panel__emoji" aria-hidden="true">💡</span>
+            <div>
+              <h3 class="panel__title">תחרות הכיתות: ממציאים מילה חדשה לבית ספר הראל!</h3>
+              <p class="panel__sub">
+                יש תופעה יומיומית בבית הספר שעדיין אין לה מילה בעברית (למשל: הפסקה שנגמרת מהר מדי או לשכוח מחברת בבית)? המציאו לה מילה עברית מקורית — ההמצאות המובחרות ישתתפו בתחרות בין הכיתות ויוכרזו בטקס יום השיא!
+              </p>
+            </div>
+          </div>
+
+          <form id="invent-word-form" class="invent-form" novalidate>
+            <div class="invent-form__grid">
+              <div class="form-field">
+                <label for="invent-word-input" class="form-label">המילה החדשה שהמצאתם</label>
+                <input
+                  type="text"
+                  id="invent-word-input"
+                  class="form-input"
+                  placeholder="לדוגמה: שַׁכְחֶבֶרֶת"
+                  maxlength="32"
+                  required
+                />
+              </div>
+              <div class="form-field">
+                <label for="invent-meaning-input" class="form-label">מה פירוש המילה?</label>
+                <input
+                  type="text"
+                  id="invent-meaning-input"
+                  class="form-input"
+                  placeholder="לדוגמה: הרגע שמגלים שהמחברת נשארה בבית"
+                  maxlength="120"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="invent-example-input" class="form-label">
+                משפט לדוגמה <span class="form-label__opt">(רשות)</span>
+              </label>
+              <input
+                type="text"
+                id="invent-example-input"
+                class="form-input"
+                placeholder="לדוגמה: הבוקר הייתה לי שַׁכְחֶבֶרֶת רצינית בשיעור מדעים!"
+                maxlength="140"
+              />
+            </div>
+
+            <div class="invent-form__actions">
+              <button type="submit" id="invent-submit-btn" class="btn btn--primary">
+                ✨ שליחת ההמצאה לצוות השפה העברית
+              </button>
+            </div>
+          </form>
+
+          <div id="invent-word-success" class="invent-success" hidden role="status" aria-live="polite">
+            <strong id="invent-success-title">המילה שלך נשלחה בהצלחה לצוות השפה העברית של בית ספר הראל! 🏆</strong>
+            <p id="invent-success-preview"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- מקטע 5: משחק הניבים של יום ו' (נפתח אוטומטית ב-23.12, בנפרד מיום השיא) -->
     <section class="section section--compact" id="idiom-day6-section" aria-labelledby="idiom-day6-title">
       <div class="container">
         <div class="section-head">
@@ -502,7 +590,7 @@
       </div>
     </section>
 
-    <!-- מקטע 5: מתחם יום השיא (24.12) -->
+    <!-- מקטע 6: מתחם יום השיא (24.12) -->
     <section class="section section--peak" id="peak-day-section" aria-labelledby="peak-title">
       <div class="container">
         <div class="section-head section-head--peak">
@@ -510,7 +598,7 @@
             <span class="peak-kicker">🎉 האירוע המסכם</span>
             <h2 class="section-head__title" id="peak-title">מתחם יום השיא</h2>
             <p class="section-head__desc" id="peak-subtitle">
-              לו"ז פעילויות חגיגי, אתגר המצאת מילה חדשה לבית ספר הראל ומחולל תעודת אלוף/ת העברית האישית שלכם.
+              לו"ז הפעילויות החגיגי, הכרזה על הכיתה הזוכה ועל המילים המומצאות המנצחות, ומחולל תעודת אלוף/ת העברית האישית שלכם.
             </p>
           </div>
         </div>
@@ -535,70 +623,6 @@
             <ol class="timeline" id="schedule-list">
               <!-- יאוכלס דינמית על ידי script.js -->
             </ol>
-          </div>
-
-          <!-- אתגר יום השיא: ממציאים מילה עברית חדשה לבית ספר הראל -->
-          <div class="panel invent-word-panel" id="invent-word-panel">
-            <div class="panel__head">
-              <span class="panel__emoji" aria-hidden="true">💡</span>
-              <div>
-                <h3 class="panel__title">אתגר יום השיא: ממציאים מילה חדשה לבית ספר הראל!</h3>
-                <p class="panel__sub">
-                  יש תופעה יומיומית בבית הספר שעדיין אין לה מילה בעברית (למשל: הפסקה שנגמרת מהר מדי או לשכוח מחברת בבית)? המציאו לה מילה עברית מקורית — ההמצאות המובחרות יוכרזו בטקס הסיום!
-                </p>
-              </div>
-            </div>
-
-            <form id="invent-word-form" class="invent-form" novalidate>
-              <div class="invent-form__grid">
-                <div class="form-field">
-                  <label for="invent-word-input" class="form-label">המילה החדשה שהמצאתם</label>
-                  <input
-                    type="text"
-                    id="invent-word-input"
-                    class="form-input"
-                    placeholder="לדוגמה: שַׁכְחֶבֶרֶת"
-                    maxlength="32"
-                    required
-                  />
-                </div>
-                <div class="form-field">
-                  <label for="invent-meaning-input" class="form-label">מה פירוש המילה?</label>
-                  <input
-                    type="text"
-                    id="invent-meaning-input"
-                    class="form-input"
-                    placeholder="לדוגמה: הרגע שמגלים שהמחברת נשארה בבית"
-                    maxlength="120"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div class="form-field">
-                <label for="invent-example-input" class="form-label">
-                  משפט לדוגמה <span class="form-label__opt">(רשות)</span>
-                </label>
-                <input
-                  type="text"
-                  id="invent-example-input"
-                  class="form-input"
-                  placeholder="לדוגמה: הבוקר הייתה לי שַׁכְחֶבֶרֶת רצינית בשיעור מדעים!"
-                  maxlength="140"
-                />
-              </div>
-
-              <div class="invent-form__actions">
-                <button type="submit" id="invent-submit-btn" class="btn btn--primary">
-                  ✨ שליחת ההמצאה לצוות השפה העברית
-                </button>
-              </div>
-            </form>
-
-            <div id="invent-word-success" class="invent-success" hidden role="status" aria-live="polite">
-              <strong id="invent-success-title">המילה שלך נשלחה בהצלחה לצוות השפה העברית של בית ספר הראל! 🏆</strong>
-              <p id="invent-success-preview"></p>
-            </div>
           </div>
 
           <!-- מחולל תעודת אלוף/ת העברית -->
@@ -999,6 +1023,6 @@
   <!-- הודעת טוסט עדינה למשובים מהירים -->
   <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=20261129b"></script>
+  <script src="script.js?v=20261201a"></script>
 </body>
 </html>

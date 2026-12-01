@@ -1644,9 +1644,9 @@ function renderRoadmap() {
           ${peakUnlocked ? '🎉 המתחם פתוח!' : `${getLockSvg()}<span>ייפתח ב-${peakDateLabel}</span>`}
         </span>
       </div>
-      <h3 class="day-card__topic">לו"ז חגיגי, אתגר המצאת מילה חדשה ומחולל תעודת אלוף/ת העברית</h3>
+      <h3 class="day-card__topic">לו"ז חגיגי, הכרזת הזוכים ומחולל תעודת אלוף/ת העברית</h3>
       <p class="day-card__desc">
-        האירוע המסכם של שבוע השפה העברית: פעילויות בית־ספריות, המצאת מילה חדשה לבית ספר הראל ותעודה אישית מעוצבת להורדה ולהדפסה.
+        האירוע המסכם של שבוע השפה העברית: פעילויות בית־ספריות, הכרזה על הכיתה הזוכה ועל המילים המומצאות המנצחות ותעודה אישית להורדה ולהדפסה.
       </p>
     </div>
     <span class="day-card__cta">
@@ -2419,9 +2419,14 @@ function renderScheduleList() {
   });
 }
 
-// --- אתגר יום השיא: ממציאים מילה חדשה לבית ספר הראל ---
+// --- אתגר יום ג' (20.12): ממציאים מילה חדשה לבית ספר הראל ---
 
 function renderInventWordSection() {
+  // האתגר נפתח ביום השלישי (אינדקס 2 = 20.12) כדי שהכיתות יספיקו לעבוד עליו לפני יום השיא
+  const unlocked = isDayUnlocked(2);
+  const lockedPanel = document.getElementById('invent-locked-panel');
+  const lockedDesc = document.getElementById('invent-locked-desc');
+  const wordPanel = document.getElementById('invent-word-panel');
   const formEl = document.getElementById('invent-word-form');
   const successEl = document.getElementById('invent-word-success');
   const titleEl = document.getElementById('invent-success-title');
@@ -2429,6 +2434,14 @@ function renderInventWordSection() {
   const wordInput = document.getElementById('invent-word-input');
   const meaningInput = document.getElementById('invent-meaning-input');
   const exampleInput = document.getElementById('invent-example-input');
+
+  if (lockedPanel) lockedPanel.hidden = unlocked;
+  if (wordPanel) wordPanel.hidden = !unlocked;
+
+  if (!unlocked && lockedDesc) {
+    const day3Date = formatFullHebrewDate(parseLocalDate(CONFIG.dayDates[2]));
+    lockedDesc.textContent = `האתגר ייפתח אוטומטית ב${day3Date} (יום ג' לאתגר) כדי שתספיקו להמציא מילים מקוריות ולהתחרות בין הכיתות לקראת יום השיא!`;
+  }
 
   if (!formEl || !successEl) return;
 
