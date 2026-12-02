@@ -45,7 +45,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="style.css?v=20261201a" />
+  <link rel="stylesheet" href="style.css?v=20261201b" />
 </head>
 <body>
   <!-- קנבס קונפטי לחגיגת פתרון נכון -->
@@ -55,7 +55,7 @@
   <div id="preview-banner" class="preview-banner" hidden role="status" aria-live="polite">
     <div class="container preview-banner__inner">
       <span class="preview-banner__badge">🧪 קישור בדיקה · יום א' פתוח</span>
-      <span>כך בדיוק ייראה האתר לתלמידים ביום הראשון! אפשר לבחור כיתה, להקליד שם ולפתור את חידת יום א' (הניקוד מוצג כאן לתצוגה בלבד ואינו נשמר בתחרות האמיתית).</span>
+      <span>כך בדיוק ייראה האתר לתלמידים ביום הראשון! אפשר לבחור כיתה, להקליד שם ולפתור גם את חידת יום א' וגם את שאלת הבונוס לבית (הניקוד מוצג כאן לתצוגה בלבד ואינו נשמר בתחרות האמיתית).</span>
     </div>
   </div>
 
@@ -325,7 +325,7 @@
           <div>
             <h2 class="section-head__title" id="roadmap-title">🗺️ מפת המסע — 7 ימי השפה העברית</h2>
             <p class="section-head__desc">
-              בכל יום נפתחת תחנה חדשה! פתרו נכון כדי לזכות ב-<strong>10 נקודות לכיתה</strong> (+2 נקודות בונוס לפתרון בניסיון ראשון) ולאסוף מדבקת הישג.
+              בכל יום בשעה <strong>08:00</strong> נפתחת תחנה חדשה! פתרו נכון כדי לזכות ב-<strong>10 נקודות לכיתה</strong> (+2 נקודות בונוס לניסיון ראשון) וב-<strong>+5 נקודות נוספות</strong> בשאלת הבונוס לבית (16:00–17:00, ובשישי 13:00–14:00).
             </p>
           </div>
           <div class="legend" aria-label="מקרא מצבי הימים">
@@ -784,8 +784,8 @@
         </button>
       </div>
 
-      <!-- לשוניות חלון היום: דקה של עברית (מימין) + חידת היום (משמאל) -->
-      <div class="modal-tabs" role="tablist" aria-label="תוכן היום">
+      <!-- לשוניות חלון היום: דקה של עברית (מימין) + חידת היום (אמצע) + בונוס לבית (משמאל) -->
+      <div class="modal-tabs modal-tabs--3" role="tablist" aria-label="תוכן היום">
         <button
           type="button"
           role="tab"
@@ -805,6 +805,16 @@
           aria-controls="modal-panel-riddle"
         >
           🧩 חידת היום
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="modal-tab-bonus"
+          class="modal-tab modal-tab--bonus"
+          aria-selected="false"
+          aria-controls="modal-panel-bonus"
+        >
+          🏠 בונוס לבית
         </button>
       </div>
 
@@ -848,9 +858,14 @@
               <span class="did-you-know__badge" id="modal-unlocked-badge"></span>
             </div>
             <p class="did-you-know__text" id="modal-dyk-text"></p>
-            <button type="button" class="dyk-story-cta" id="modal-go-story-btn">
-              → 📖 חזרה לקריאת "דקה של עברית" של היום
-            </button>
+            <div class="dyk-actions-row">
+              <button type="button" class="dyk-bonus-cta" id="modal-go-bonus-btn">
+                🏠 מעבר לשאלת בונוס לבית (+5 נק') ←
+              </button>
+              <button type="button" class="dyk-story-cta" id="modal-go-story-btn">
+                → 📖 חזרה ל"דקה של עברית"
+              </button>
+            </div>
           </div>
         </div>
 
@@ -877,6 +892,45 @@
               <button type="button" class="btn btn--primary btn--sm" id="story-back-riddle-btn">
                 🧩 מעבר לחידת היום
               </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- לשונית "🏠 בונוס לבית" — נפתחת ל-60 דקות (16:00–17:00, ובשישי 13:00–14:00), שווה +5 נק' -->
+        <div id="modal-panel-bonus" class="bonus-panel" role="tabpanel" aria-labelledby="modal-tab-bonus" hidden>
+          <div class="bonus-status-bar" id="bonus-status-bar"></div>
+
+          <!-- תצוגה נעולה לפני/אחרי שעת הבונוס -->
+          <div id="bonus-locked-view" class="bonus-locked-card" hidden>
+            <div class="bonus-locked-card__icon" aria-hidden="true">🏠⏳</div>
+            <h3 class="bonus-locked-card__title" id="bonus-locked-title">שאלת הבונוס לבית תיפתח בשעת הבונוס!</h3>
+            <p class="bonus-locked-card__desc" id="bonus-locked-desc"></p>
+            <div class="bonus-countdown" id="bonus-countdown-timer" hidden></div>
+            <button type="button" class="btn btn--secondary btn--sm" id="bonus-back-riddle-btn">
+              🧩 חזרה לחידת היום
+            </button>
+          </div>
+
+          <!-- תצוגה פתוחה בשעת הבונוס (או אחרי שכבר נפתרה / במצב מורה) -->
+          <div id="bonus-active-view" hidden>
+            <div class="bonus-meta-row">
+              <span class="bonus-pill" id="bonus-category-pill">🏠 שאלת בונוס לבית</span>
+              <span class="bonus-pts-pill">+5 נקודות לכיתה ⭐</span>
+            </div>
+
+            <div class="modal-illustration" id="bonus-illustration" hidden aria-hidden="true"></div>
+            <h3 class="modal-question" id="bonus-question"></h3>
+
+            <div class="options-list" id="bonus-options" role="group" aria-label="אפשרויות תשובה לחידת הבונוס"></div>
+
+            <div class="feedback-box" id="bonus-feedback" hidden role="status" aria-live="polite"></div>
+
+            <div class="did-you-know" id="bonus-dyk" hidden>
+              <div class="did-you-know__head">
+                <span aria-hidden="true">⭐</span>
+                <strong>הידעת? (בונוס לבית)</strong>
+              </div>
+              <p class="did-you-know__text" id="bonus-dyk-text"></p>
             </div>
           </div>
         </div>
@@ -1023,6 +1077,6 @@
   <!-- הודעת טוסט עדינה למשובים מהירים -->
   <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=20261201a"></script>
+  <script src="script.js?v=20261201b"></script>
 </body>
 </html>

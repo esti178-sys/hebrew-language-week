@@ -33,9 +33,11 @@ const CONFIG = {
     "ח'1", "ח'2", "ח'3", "ח'4",
   ],
 
-  // --- 3. ניקוד אוטומטי וקוד כניסה למצב מורה (מונע מתלמידים לאפס נקודות) ---
-  pointsPerRiddle: 10, // נקודות בסיס לפתרון נכון
+  // --- 3. ניקוד אוטומטי, שעת פתיחה יומית וקוד כניסה למצב מורה ---
+  pointsPerRiddle: 10, // נקודות בסיס לפתרון חידת הבוקר
   firstTryBonus: 2, // בונוס נוסף לפתרון בניסיון ראשון
+  bonusPoints: 5, // נקודות לפתרון שאלת בונוס לבית (16:00–17:00, ובשישי 13:00–14:00)
+  dailyOpenHour: 8, // כל יום נפתח אוטומטית בשעה 08:00 בבוקר (שעון ישראל)
   teacherPin: '2026', // קוד סודי לכניסה ל"מצב בדיקה למורה" — שנו לכל קוד שתרצו!
 
   // --- 4. חיבור ענן לניקוד חי בין מכשירים (Firebase Firestore — מחובר!) ---
@@ -56,7 +58,7 @@ const CONFIG = {
   // --- 6. תאריך ושעת יום השיא (לטיימר הספירה לאחור) ---
   peakDayDateTime: '2026-12-24T08:30:00',
 
-  // --- 7. תאריכי הפתיחה האוטומטית של 7 הימים (מדלג על שבת 19.12 ומגיע ליום השיא ב-24.12) ---
+  // --- 7. תאריכי הפתיחה האוטומטית של 7 הימים (נפתחים ב-08:00 בבוקר שעון ישראל; מדלגים על שבת 19.12) ---
   dayDates: [
     '2026-12-17', // יום א' לאתגר — חמישי 17.12
     '2026-12-18', // יום ב' לאתגר — שישי 18.12
@@ -443,6 +445,290 @@ const CONFIG = {
     },
   },
 
+  // --- 8ג. 6 שאלות "בונוס לבית 🏠" (5 נק' כל אחת · 16:00–17:00, ובשישי יום ב' 13:00–14:00) ---
+  bonusRiddles: {
+    1: {
+      id: 1,
+      startHour: 16,
+      endHour: 17,
+      category: 'משחקי חצר ובית',
+      question: 'איך האקדמיה ללשון העברית קוראת לחבל קפיצה?',
+      svgIllustration: `
+        <svg viewBox="0 0 360 185" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="איור מונפש של חבל קפיצה צבעוני מתנופף באוויר עם ידיות אחיזה">
+          <rect x="14" y="10" width="332" height="165" rx="22" fill="#EBF6FF" />
+          <circle cx="58" cy="46" r="4" fill="#F5C443" class="svg-sparkle" />
+          <circle cx="304" cy="44" r="4.5" fill="#38BDF8" class="svg-sparkle svg-sparkle--delay" />
+          <circle cx="290" cy="144" r="3.5" fill="#F5C443" />
+
+          <!-- קשת החבל המתנופפת באנימציה עדינה -->
+          <g class="svg-rope-swing">
+            <path d="M98 70 C118 164 242 164 262 70" stroke="#0EA5E9" stroke-width="9" stroke-linecap="round" fill="none" />
+            <path d="M104 78 C126 156 234 156 256 78" stroke="#F5C443" stroke-width="4" stroke-dasharray="14 12" stroke-linecap="round" fill="none" />
+          </g>
+
+          <!-- ידית שמאל -->
+          <g transform="translate(80, 42) rotate(-24 14 26)">
+            <rect x="4" y="0" width="20" height="46" rx="9" fill="#0E2A47" stroke="#FFFFFF" stroke-width="2" />
+            <rect x="7" y="10" width="14" height="6" rx="3" fill="#F5C443" />
+            <rect x="7" y="21" width="14" height="6" rx="3" fill="#38BDF8" />
+            <circle cx="14" cy="48" r="5" fill="#F5C443" stroke="#0E2A47" stroke-width="2" />
+          </g>
+
+          <!-- ידית ימין -->
+          <g transform="translate(252, 42) rotate(24 14 26)">
+            <rect x="4" y="0" width="20" height="46" rx="9" fill="#0E2A47" stroke="#FFFFFF" stroke-width="2" />
+            <rect x="7" y="10" width="14" height="6" rx="3" fill="#F5C443" />
+            <rect x="7" y="21" width="14" height="6" rx="3" fill="#38BDF8" />
+            <circle cx="14" cy="48" r="5" fill="#F5C443" stroke="#0E2A47" stroke-width="2" />
+          </g>
+
+          <!-- קווי תנועה עדינים במרכז -->
+          <path d="M156 58 Q180 46 204 58" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" opacity="0.55" />
+          <path d="M168 44 Q180 37 192 44" stroke="#F5C443" stroke-width="3" stroke-linecap="round" opacity="0.7" />
+        </svg>
+      `,
+      options: ['קַפְצִית', 'דַּלְגִּית', 'חַבְלוֹן', 'נַתָּרִית'],
+      correctIndex: 1,
+      didYouKnow:
+        'המילה "דַּלְגִּית" נוצרה מהשורש ד.ל.ג (לדלג) במשקל שמיועד למכשירים קטנים – בדיוק כמו כַּפִּית, שַׂקִּית וזְכוּכִית מגדלת!',
+    },
+    2: {
+      id: 2,
+      startHour: 13,
+      endHour: 14,
+      category: "עברית של גאדג'טים",
+      question: "קניתם אביזר טכנולוגי חכם לבית – איך אומרים בעברית תקנית 'גאדג'ט' (Gadget)?",
+      svgIllustration: `
+        <svg viewBox="0 0 360 185" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="מכשיר טכנולוגי חכם עתידני עם אייקונים זעירים וניצוצות אור מנצנצים">
+          <rect x="14" y="10" width="332" height="165" rx="22" fill="#EEF6FF" />
+
+          <!-- ניצוצות אור מנצנצים ב-CSS -->
+          <g transform="translate(76, 48)">
+            <g class="svg-sparkle">
+              <polygon points="0,-13 3,-3 13,0 3,3 0,13 -3,3 -13,0 -3,-3" fill="#F5C443" />
+            </g>
+          </g>
+          <g transform="translate(284, 50)">
+            <g class="svg-sparkle svg-sparkle--delay">
+              <polygon points="0,-11 2.6,-2.6 11,0 2.6,2.6 0,11 -2.6,2.6 -11,0 -2.6,-2.6" fill="#0EA5E9" />
+            </g>
+          </g>
+          <g transform="translate(278, 134)">
+            <g class="svg-sparkle">
+              <polygon points="0,-9 2,-2 9,0 2,2 0,9 -2,2 -9,0 -2,-2" fill="#F5C443" />
+            </g>
+          </g>
+
+          <!-- כנפי אולר דיגיטלי חכם משני הצדדים -->
+          <g transform="translate(114, 28)">
+            <!-- זרוע שמאלית עם גלגל שיניים -->
+            <path d="M12 52 L-30 34 C-38 30 -44 38 -38 46 L4 74 Z" fill="#17416C" stroke="#0E2A47" stroke-width="2" />
+            <circle cx="-24" cy="46" r="7" fill="#38BDF8" stroke="#FFFFFF" stroke-width="2" />
+            <!-- זרוע ימנית עם סמל ברק -->
+            <path d="M120 52 L162 34 C170 30 176 38 170 46 L128 74 Z" fill="#17416C" stroke="#0E2A47" stroke-width="2" />
+            <polygon points="154,39 147,49 153,49 150,57 159,46 153,46" fill="#F5C443" />
+
+            <!-- גוף הגאדג'ט המרכזי -->
+            <rect x="6" y="4" width="120" height="122" rx="26" fill="#0E2A47" />
+            <rect x="16" y="16" width="100" height="74" rx="14" fill="#0284C7" class="svg-screen-glow" />
+
+            <!-- אייקונים זעירים על המסך החכם -->
+            <path d="M48 48 Q66 34 84 48" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" fill="none" />
+            <path d="M55 57 Q66 48 77 57" stroke="#BAE6FD" stroke-width="3" stroke-linecap="round" fill="none" />
+            <circle cx="66" cy="66" r="4.5" fill="#F5C443" />
+            <rect x="26" y="24" width="20" height="6" rx="3" fill="rgba(255,255,255,0.45)" />
+            <circle cx="102" cy="27" r="4" fill="#F5C443" />
+
+            <!-- כפתורי שליטה בתחתית -->
+            <circle cx="42" cy="108" r="7" fill="#38BDF8" />
+            <rect x="57" y="102" width="38" height="12" rx="6" fill="#F5C443" />
+          </g>
+        </svg>
+      `,
+      options: ['חַכְמוֹן', 'פְּטַנְטוֹן', 'שִׁמּוּשׁוֹן', 'מַכְשִׁירוֹן'],
+      correctIndex: 2,
+      didYouKnow:
+        'האקדמיה ללשון העברית קבעה את המילה "שִׁמּוּשׁוֹן" כי גאדג\'ט הוא חפץ קטן, חכם ושימושי ליומיום.',
+    },
+    3: {
+      id: 3,
+      startHour: 16,
+      endHour: 17,
+      category: 'תפוס את המילה האמיתית',
+      question:
+        'נחתכתם קלות באצבע ואתם מחפשים פלסטר בארון. אחת המילים הבאות היא המילה התקנית האמיתית לפלסטר – מי היא?',
+      svgIllustration: '',
+      options: ['דַּבֶּקֶת', 'פְּצִיעוֹן', 'חֲבִישׁוֹן', 'אִגֶּדֶת'],
+      correctIndex: 3,
+      didYouKnow:
+        'המילה "אִגֶּדֶת" מגיעה מהמילה "אֶגֶד" (תחבושת), כי הפלסטר הוא בעצם תחבושת זעירה ודביקה!',
+    },
+    4: {
+      id: 4,
+      startHour: 16,
+      endHour: 17,
+      category: 'משוואת תמונות',
+      question: 'חברו את שתי התמונות (שֵׁן + הַב, שמו העתיק של הפיל): איזו מילה עברית נוצרת?',
+      svgIllustration: `
+        <svg viewBox="0 0 360 170" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="משוואה חזותית מימין לשמאל: שן לבנה ועוד פיל אפור חמוד שווה סימן שאלה">
+          <rect x="12" y="10" width="336" height="150" rx="22" fill="#F0F9FF" />
+
+          <!-- צד ימין: שן לבנה מבריקה (שֵׁן) -->
+          <rect x="252" y="34" width="76" height="82" rx="18" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="2" />
+          <path d="M277 54 C272 54 268 60 269 70 C270 81 274 96 280 96 C284 96 287 86 290 86 C293 86 296 96 300 96 C306 96 310 81 311 70 C312 60 308 54 303 54 C298 54 294 58 290 58 C286 58 282 54 277 54 Z" fill="#F8FAFC" stroke="#0E2A47" stroke-width="2.4" stroke-linejoin="round" />
+          <path d="M276 62 Q278 58 283 60" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" />
+          <text x="290" y="138" text-anchor="middle" fill="#43586F" font-family="Heebo, sans-serif" font-size="13" font-weight="800">שֵׁן</text>
+
+          <!-- סימן פלוס -->
+          <g stroke="#0E2A47" stroke-width="4.5" stroke-linecap="round">
+            <line x1="234" y1="65" x2="234" y2="85" />
+            <line x1="224" y1="75" x2="244" y2="75" />
+          </g>
+
+          <!-- אמצע: פיל אפור חמוד (הַב = פיל) -->
+          <rect x="142" y="34" width="76" height="82" rx="18" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="2" />
+          <!-- אוזניים גדולות -->
+          <ellipse cx="159" cy="70" rx="12" ry="16" fill="#94A3B8" stroke="#0E2A47" stroke-width="2" />
+          <ellipse cx="201" cy="70" rx="12" ry="16" fill="#94A3B8" stroke="#0E2A47" stroke-width="2" />
+          <ellipse cx="160" cy="72" rx="6" ry="9" fill="#CBD5E1" />
+          <ellipse cx="200" cy="72" rx="6" ry="9" fill="#CBD5E1" />
+          <!-- ראש פיל וחדק חמוד -->
+          <circle cx="180" cy="70" r="18" fill="#94A3B8" stroke="#0E2A47" stroke-width="2.2" />
+          <circle cx="173" cy="67" r="2.5" fill="#0E2A47" />
+          <circle cx="187" cy="67" r="2.5" fill="#0E2A47" />
+          <path d="M180 76 C180 86 183 94 191 93 C194 92 194 88 191 88" stroke="#0E2A47" stroke-width="5.5" stroke-linecap="round" fill="none" />
+          <path d="M180 76 C180 86 183 94 191 93 C194 92 194 88 191 88" stroke="#94A3B8" stroke-width="3" stroke-linecap="round" fill="none" />
+          <!-- חטים לבנים זעירים -->
+          <path d="M170 79 Q166 84 169 87" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+          <path d="M190 79 Q194 84 191 87" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+          <text x="180" y="138" text-anchor="middle" fill="#43586F" font-family="Heebo, sans-serif" font-size="13" font-weight="800">הַב (פיל)</text>
+
+          <!-- סימן שווה -->
+          <g stroke="#0E2A47" stroke-width="4.5" stroke-linecap="round">
+            <line x1="114" y1="69" x2="132" y2="69" />
+            <line x1="114" y1="81" x2="132" y2="81" />
+          </g>
+
+          <!-- צד שמאל: סימן שאלה מעוצב -->
+          <g class="svg-q-pulse">
+            <rect x="30" y="34" width="76" height="82" rx="18" fill="#0E2A47" stroke="#F5C443" stroke-width="3" />
+            <circle cx="68" cy="75" r="27" fill="rgba(56, 189, 248, 0.16)" stroke="#F5C443" stroke-width="1.8" stroke-dasharray="4 4" />
+            <text x="68" y="88" text-anchor="middle" fill="#F5C443" font-family="Heebo, sans-serif" font-size="40" font-weight="900">?</text>
+          </g>
+          <text x="68" y="138" text-anchor="middle" fill="#0284C7" font-family="Heebo, sans-serif" font-size="13" font-weight="800">המילה?</text>
+        </svg>
+      `,
+      options: ['פִּילוֹן', 'שֶׁנְהַב', 'חֶטְפִּיל', 'שִׁנִּית'],
+      correctIndex: 1,
+      didYouKnow:
+        'המילה "שֶׁנְהַב" מופיעה כבר בתנ"ך! היא נוצרה מחיבור של המילה "שֵׁן" והמילה העתיקה "הַב" שפירושה פיל (מכיוון שבעבר ייצרו חפצי יוקרה מחטי הפיל).',
+    },
+    5: {
+      id: 5,
+      startHour: 16,
+      endHour: 17,
+      category: 'אנימציה מול המראה',
+      question: "בבוקר מול המראה מורחים אותו כדי לעצב קוצים: איך אומרים בעברית תקנית 'ג'ל לשיער'?",
+      svgIllustration: `
+        <svg viewBox="0 0 360 185" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="דמות מצוירת מול מראה שהשיער שלה קופץ למעלה לצורת קוצים באנימציית CSS">
+          <rect x="14" y="10" width="332" height="165" rx="22" fill="#EBF6FF" />
+
+          <!-- מסגרת מראה מעוצבת במרכז -->
+          <rect x="112" y="20" width="136" height="138" rx="26" fill="#0E2A47" />
+          <rect x="120" y="28" width="120" height="122" rx="19" fill="#E0F2FE" />
+          <!-- הברקות על זכוכית המראה -->
+          <path d="M132 46 L154 34" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.7" />
+          <path d="M132 60 L146 52" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.55" />
+
+          <!-- דמות מחייכת משתקפת בתוך המראה -->
+          <path d="M144 150 C146 122 160 114 180 114 C200 114 214 122 216 150 Z" fill="#0284C7" />
+          <circle cx="180" cy="92" r="24" fill="#FDE4C8" stroke="#0E2A47" stroke-width="2.4" />
+          <!-- עיניים וחיוך גאה -->
+          <circle cx="171" cy="90" r="3" fill="#0E2A47" />
+          <circle cx="189" cy="90" r="3" fill="#0E2A47" />
+          <path d="M171 101 Q180 109 189 101" stroke="#0E2A47" stroke-width="2.5" stroke-linecap="round" fill="none" />
+
+          <!-- קוצי שיער קופצים למעלה באנימציית CSS -->
+          <g class="svg-hair-pop">
+            <path d="M156 80 L152 58 L167 70 L172 44 L182 68 L192 46 L196 70 L209 58 L204 80 C196 72 164 72 156 80 Z" fill="#0E2A47" stroke="#0E2A47" stroke-width="1.5" stroke-linejoin="round" />
+            <polygon points="180,32 182,37 187,38 182,40 180,45 178,40 173,38 178,37" fill="#F5C443" />
+          </g>
+
+          <!-- מדף קטן וצנצנת ג'ל לשיער בצד -->
+          <rect x="92" y="156" width="176" height="8" rx="4" fill="#17416C" />
+          <g transform="translate(268, 126)">
+            <rect x="0" y="6" width="32" height="24" rx="6" fill="#0EA5E9" stroke="#0E2A47" stroke-width="2" />
+            <rect x="3" y="0" width="26" height="8" rx="3" fill="#F5C443" stroke="#0E2A47" stroke-width="2" />
+            <circle cx="16" cy="18" r="4" fill="#FFFFFF" opacity="0.8" />
+          </g>
+        </svg>
+      `,
+      options: ['מִשְׁחַת עִצּוּב', 'דֶּבֶק שֵׂעָר', 'תַּקְרִישׁ', 'מַקְשִׁיחַ'],
+      correctIndex: 2,
+      didYouKnow:
+        'המילה "תַּקְרִישׁ" מגיעה מהשורש ק.ר.ש – נוזל שהופך לג\'לי מוצק וקרוש. מאותו שורש נולד גם השם של החיה הימית כָּרִישׁ (קריש)!',
+    },
+    6: {
+      id: 6,
+      startHour: 16,
+      endHour: 17,
+      category: 'בלשי השפה',
+      question: 'הסתכלו על האיור: איזה ביטוי עברי מתאר מישהו שמצליח בגדול והכול הולך לו?',
+      svgIllustration: `
+        <svg viewBox="0 0 360 185" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="דמות שמחה גולשת על גלשן בראש גל כחול גדול עם כוכבי הצלחה מסביב">
+          <rect x="14" y="10" width="332" height="165" rx="22" fill="#E0F2FE" />
+
+          <!-- כוכבי הצלחה מנצנצים -->
+          <g transform="translate(76, 48)">
+            <g class="svg-sparkle">
+              <polygon points="0,-12 3,-3 12,0 3,3 0,12 -3,3 -12,0 -3,-3" fill="#F5C443" />
+            </g>
+          </g>
+          <g transform="translate(284, 44)">
+            <g class="svg-sparkle svg-sparkle--delay">
+              <polygon points="0,-14 3.5,-3.5 14,0 3.5,3.5 0,14 -3.5,3.5 -14,0 -3.5,-3.5" fill="#F5C443" />
+            </g>
+          </g>
+          <circle cx="122" cy="36" r="3.5" fill="#0EA5E9" />
+          <circle cx="242" cy="54" r="3" fill="#0284C7" />
+
+          <!-- גל כחול גדול ומסולסל -->
+          <path d="M24 164 C56 122 104 88 176 92 C236 96 274 72 292 98 C306 118 294 146 336 164 Z" fill="#0284C7" />
+          <path d="M24 164 C78 134 144 120 218 126 C268 130 302 142 336 164 Z" fill="#0E2A47" opacity="0.22" />
+          <!-- קצף לבן על ראש הגל -->
+          <path d="M90 116 Q134 88 188 94 Q234 99 266 86" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" fill="none" />
+          <circle cx="276" cy="84" r="4" fill="#FFFFFF" />
+          <circle cx="288" cy="92" r="3" fill="#FFFFFF" />
+
+          <!-- דמות שמחה גולשת על גלשן בראש הגל -->
+          <g transform="translate(132, 26)">
+            <g class="svg-surf-bob">
+              <!-- גלשן חרדל -->
+              <ellipse cx="48" cy="66" rx="44" ry="9" transform="rotate(-10 48 66)" fill="#F5C443" stroke="#0E2A47" stroke-width="2.4" />
+              <line x1="16" y1="71" x2="80" y2="60" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" />
+              <!-- רגליים וגוף הגולש -->
+              <path d="M38 64 L44 45 L56 45 L62 61" stroke="#0E2A47" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              <rect x="40" y="28" width="20" height="20" rx="7" fill="#0E2A47" />
+              <!-- ידיים פתוחות לשיווי משקל ושמחה -->
+              <path d="M40 34 L22 25" stroke="#FDE4C8" stroke-width="5" stroke-linecap="round" />
+              <path d="M60 34 L78 23" stroke="#FDE4C8" stroke-width="5" stroke-linecap="round" />
+              <!-- ראש שמח -->
+              <circle cx="50" cy="17" r="12" fill="#FDE4C8" stroke="#0E2A47" stroke-width="2.2" />
+              <path d="M40 12 Q50 3 61 12" fill="#0E2A47" />
+              <circle cx="46" cy="17" r="1.6" fill="#0E2A47" />
+              <circle cx="54" cy="17" r="1.6" fill="#0E2A47" />
+              <path d="M46 22 Q50 26 54 22" stroke="#0E2A47" stroke-width="1.8" stroke-linecap="round" fill="none" />
+            </g>
+          </g>
+        </svg>
+      `,
+      options: ['לִהְיוֹת עַל הַגַּל', 'לִקְפֹּץ לַמַּיִם', 'לִשְׂחוֹת נֶגֶד הַזֶּרֶם', 'גַּל שֶׁל שְׁמוּעוֹת'],
+      correctIndex: 0,
+      didYouKnow:
+        'הביטוי "עַל הַגַּל" הגיע לעברית מעולם גלישת הגלים – כשגולש מצליח לתפוס גל טוב, הוא נישא קדימה במהירות ובקלות מעל כולם!',
+    },
+  },
+
   // --- 9. כרטיסיות "מילת היום" המתהפכות (חידושי האקדמיה ללשון העברית) ---
   wordsOfTheDay: [
     {
@@ -472,9 +758,9 @@ const CONFIG = {
       example: 'מהמילה "מֶסֶר" בתוספת הסיומת "-וֹן" להקטנה — מסר קצר ומהיר.',
     },
     {
-      word: 'תַּקְרִישׁ',
-      meaning: 'ג\'לי (קינוח)',
-      example: 'מהשורש ק-ר-ש (להיקרש ולהתייצב). קינוח תַּקְרִישׁ תות — נשמע אלגנטי, לא?',
+      word: 'תַּקְרִיב',
+      meaning: 'זום (Zoom-in / צילום מקרוב)',
+      example: 'מהשורש ק-ר-ב — צילום שמקרב אלינו את הפרטים הקטנים. לדוגמה: "צילמתי תַּקְרִיב של הפרח בחצר!"',
     },
   ],
 
@@ -529,6 +815,7 @@ const CONFIG = {
 
 const STORAGE_KEYS = {
   SOLVED: 'hlw_solved_meta_v2',
+  SOLVED_BONUS: 'hlw_solved_bonus_meta_v1',
   CERT_PROFILE: 'hlw_cert_profile_v2',
   SELECTED_CLASS: 'hlw_selected_class_v2',
   LOCAL_SCORES: 'hlw_class_scores_v2',
@@ -540,6 +827,7 @@ const STORAGE_KEYS = {
 const COOKIE_KEYS = {
   DEVICE_ID: 'hlw_dev_id',
   SOLVED_IDS: 'hlw_solved_ids',
+  BONUS_IDS: 'hlw_bonus_ids',
 };
 
 const SITE_SHARE_URL = 'https://esti178-sys.github.io/hebrew-language-week/';
@@ -558,6 +846,8 @@ const state = {
   deviceId: '',
   // מיפוי riddleId -> { points, className, solvedAt }
   solvedMeta: {},
+  // מיפוי riddleId -> { points, className, solvedAt } עבור חידות הבונוס לבית (+5 נק')
+  solvedBonusMeta: {},
   selectedClass: '',
   // מיפוי className -> { total, solves, byDay: {1..6}, solvesByDay: {1..6} }
   classScores: {},
@@ -587,6 +877,7 @@ const state = {
 };
 
 let countdownInterval = null;
+let bonusCountdownInterval = null;
 let toastTimer = null;
 let lastFocusedElement = null;
 let firebaseApi = null;
@@ -651,23 +942,81 @@ function hasValidStudentName() {
   return state.certProfile.name.trim().length >= 2;
 }
 
-// מצב קישור בדיקה (?preview=day1) — מדמה את יום א' (17.12) להתנסות מלאה בלי לשמור בענן
+// מצב קישור בדיקה (?preview=day1) — מדמה את יום א' (17.12) בשעה 16:15 להתנסות מלאה (כולל בונוס לבית) בלי לשמור בענן
 const PREVIEW_MODE = new URLSearchParams(window.location.search).get('preview') || '';
 const IS_DAY1_PREVIEW = PREVIEW_MODE === 'day1';
+const PREVIEW_START_MS = Date.now();
 
-// --- עזרי תאריכים (בזמן מקומי בלבד) ---
+// --- עזרי תאריכים ושעון ישראל (Asia/Jerusalem) ---
 
 function parseLocalDate(isoDateStr) {
   const [year, month, day] = isoDateStr.split('-').map(Number);
   return new Date(year, month - 1, day, 0, 0, 0, 0);
 }
 
-function getTodayStart() {
+function getIsraelClock() {
   if (IS_DAY1_PREVIEW && CONFIG.dayDates[0]) {
-    return parseLocalDate(CONFIG.dayDates[0]);
+    const elapsedSec = Math.floor((Date.now() - PREVIEW_START_MS) / 1000) % 2700;
+    const totalSeconds = 16 * 3600 + 15 * 60 + elapsedSec;
+    const hour = Math.floor(totalSeconds / 3600);
+    const minute = Math.floor((totalSeconds % 3600) / 60);
+    const second = totalSeconds % 60;
+    return {
+      isoDate: CONFIG.dayDates[0],
+      hour,
+      minute,
+      second,
+      totalSeconds,
+    };
   }
+
   const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Jerusalem',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(now);
+
+    const map = {};
+    parts.forEach((p) => {
+      if (p.type !== 'literal') map[p.type] = p.value;
+    });
+
+    const hour = Number(map.hour) === 24 ? 0 : Number(map.hour) || 0;
+    const minute = Number(map.minute) || 0;
+    const second = Number(map.second) || 0;
+    return {
+      isoDate: `${map.year}-${map.month}-${map.day}`,
+      hour,
+      minute,
+      second,
+      totalSeconds: hour * 3600 + minute * 60 + second,
+    };
+  } catch {
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    const hour = now.getHours();
+    const minute = now.getMinutes();
+    const second = now.getSeconds();
+    return {
+      isoDate: `${y}-${m}-${d}`,
+      hour,
+      minute,
+      second,
+      totalSeconds: hour * 3600 + minute * 60 + second,
+    };
+  }
+}
+
+function getTodayStart() {
+  return parseLocalDate(getIsraelClock().isoDate);
 }
 
 function formatShortHebrewDate(isoDateStr) {
@@ -691,17 +1040,82 @@ function formatFullHebrewDate(dateObj) {
   }
 }
 
+function formatHourRange(startHour, endHour) {
+  const s = `${String(startHour).padStart(2, '0')}:00`;
+  const e = `${String(endHour).padStart(2, '0')}:00`;
+  return `${s}\u2060–\u2060${e}`;
+}
+
+function formatCountdownHms(totalSec) {
+  const clamped = Math.max(0, Math.floor(totalSec));
+  const h = Math.floor(clamped / 3600);
+  const m = Math.floor((clamped % 3600) / 60);
+  const s = clamped % 60;
+  if (h > 0) {
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
 function isDayUnlocked(dayIndex) {
   if (state.teacherMode) return true;
   const dateStr = CONFIG.dayDates[dayIndex];
   if (!dateStr) return false;
-  return getTodayStart().getTime() >= parseLocalDate(dateStr).getTime();
+  const clock = getIsraelClock();
+  if (clock.isoDate > dateStr) return true;
+  if (clock.isoDate === dateStr) {
+    return clock.hour >= (CONFIG.dailyOpenHour || 8);
+  }
+  return false;
 }
 
 function isDayToday(dayIndex) {
   const dateStr = CONFIG.dayDates[dayIndex];
   if (!dateStr) return false;
-  return getTodayStart().getTime() === parseLocalDate(dateStr).getTime();
+  return getIsraelClock().isoDate === dateStr;
+}
+
+function getBonusWindowState(riddleId) {
+  const bonus = CONFIG.bonusRiddles?.[riddleId];
+  const startHour = bonus?.startHour ?? 16;
+  const endHour = bonus?.endHour ?? 17;
+  const windowLabel = formatHourRange(startHour, endHour);
+
+  if (state.teacherMode) {
+    return { status: 'teacher', startHour, endHour, secondsRemaining: 0, windowLabel };
+  }
+
+  const dateStr = CONFIG.dayDates[riddleId - 1];
+  const clock = getIsraelClock();
+
+  if (!dateStr || clock.isoDate < dateStr) {
+    return { status: 'upcoming_day', startHour, endHour, secondsRemaining: 0, windowLabel };
+  }
+  if (clock.isoDate > dateStr) {
+    return { status: 'closed', startHour, endHour, secondsRemaining: 0, windowLabel };
+  }
+
+  const startSec = startHour * 3600;
+  const endSec = endHour * 3600;
+  if (clock.totalSeconds < startSec) {
+    return {
+      status: 'before',
+      startHour,
+      endHour,
+      secondsRemaining: startSec - clock.totalSeconds,
+      windowLabel,
+    };
+  }
+  if (clock.totalSeconds < endSec) {
+    return {
+      status: 'open',
+      startHour,
+      endHour,
+      secondsRemaining: endSec - clock.totalSeconds,
+      windowLabel,
+    };
+  }
+  return { status: 'closed', startHour, endHour, secondsRemaining: 0, windowLabel };
 }
 
 // מחזיר את מזהה היום הנוכחי (1–6) לצורך לשונית "ניקוד היום"
@@ -709,10 +1123,10 @@ function getCurrentCompetitionDayId() {
   for (let i = 0; i < CONFIG.riddles.length; i += 1) {
     if (isDayToday(i)) return CONFIG.riddles[i].id;
   }
-  // אם היום אינו אחד מ-6 ימי החידות, מציגים את היום הפתוח האחרון או יום 1
+  const todayIso = getIsraelClock().isoDate;
   let lastOpen = 1;
   for (let i = 0; i < CONFIG.riddles.length; i += 1) {
-    if (getTodayStart().getTime() >= parseLocalDate(CONFIG.dayDates[i]).getTime()) {
+    if (todayIso >= CONFIG.dayDates[i]) {
       lastOpen = CONFIG.riddles[i].id;
     }
   }
@@ -789,6 +1203,32 @@ function loadStateFromStorage() {
           if (!state.solvedMeta[id]) {
             state.solvedMeta[id] = {
               points: CONFIG.pointsPerRiddle,
+              className: '',
+              solvedAt: '',
+              restoredFromCookie: true,
+            };
+          }
+        });
+    }
+
+    const rawBonusSolved = localStorage.getItem(STORAGE_KEYS.SOLVED_BONUS);
+    if (rawBonusSolved) {
+      const parsedBonus = JSON.parse(rawBonusSolved);
+      if (parsedBonus && typeof parsedBonus === 'object') {
+        state.solvedBonusMeta = parsedBonus;
+      }
+    }
+
+    const cookieBonus = readCookie(COOKIE_KEYS.BONUS_IDS);
+    if (cookieBonus) {
+      cookieBonus
+        .split(',')
+        .map((n) => Number(n))
+        .filter((n) => Number.isInteger(n) && n >= 1 && n <= CONFIG.riddles.length)
+        .forEach((id) => {
+          if (!state.solvedBonusMeta[id]) {
+            state.solvedBonusMeta[id] = {
+              points: CONFIG.bonusPoints || 5,
               className: '',
               solvedAt: '',
               restoredFromCookie: true,
@@ -878,6 +1318,7 @@ function saveLocalState() {
 
   try {
     localStorage.setItem(STORAGE_KEYS.SOLVED, JSON.stringify(state.solvedMeta));
+    localStorage.setItem(STORAGE_KEYS.SOLVED_BONUS, JSON.stringify(state.solvedBonusMeta));
     localStorage.setItem(STORAGE_KEYS.SELECTED_CLASS, state.selectedClass);
     localStorage.setItem(STORAGE_KEYS.LOCAL_SCORES, JSON.stringify(state.classScores));
     localStorage.setItem(STORAGE_KEYS.CERT_PROFILE, JSON.stringify(state.certProfile));
@@ -892,14 +1333,25 @@ function saveLocalState() {
   }
   const solvedKeys = Object.keys(state.solvedMeta);
   writeCookie(COOKIE_KEYS.SOLVED_IDS, solvedKeys.join(','), 90);
+  const bonusKeys = Object.keys(state.solvedBonusMeta);
+  writeCookie(COOKIE_KEYS.BONUS_IDS, bonusKeys.join(','), 90);
 }
 
 function getSolvedCount() {
   return Object.keys(state.solvedMeta).length;
 }
 
+function getSolvedBonusCount() {
+  return Object.keys(state.solvedBonusMeta).length;
+}
+
 function getMyEarnedPoints() {
-  return Object.values(state.solvedMeta).reduce((sum, entry) => sum + (Number(entry.points) || 0), 0);
+  const mainPts = Object.values(state.solvedMeta).reduce((sum, entry) => sum + (Number(entry.points) || 0), 0);
+  const bonusPts = Object.values(state.solvedBonusMeta).reduce(
+    (sum, entry) => sum + (Number(entry.points) || 0),
+    0
+  );
+  return mainPts + bonusPts;
 }
 
 // --- צלילים עדינים (Web Audio API ללא קבצים חיצוניים) ---
@@ -1148,7 +1600,7 @@ function applyRemoteScoresSnapshot(remoteMap) {
   renderBoardMode();
 }
 
-async function recordClassPoints({ className, riddleId, points, studentName }) {
+async function recordClassPoints({ className, riddleId, points, studentName, isBonus = false }) {
   if (!className || !points) return;
 
   // במצב בדיקה למורה או בקישור התנסות (?preview=day1): עדכון מקומי בלבד לתצוגה, לא נשלח לענן!
@@ -1167,24 +1619,29 @@ async function recordClassPoints({ className, riddleId, points, studentName }) {
 
   const cleanName = (studentName || '').trim() || 'תלמיד/ה';
   const studentKey = normalizeStudentKey(className, cleanName);
+  const lockPrefix = isBonus ? `bonus_${riddleId}` : String(riddleId);
 
-  // שליחה אוטומטית ל-Firebase Firestore עם חסימת כפילויות (מכשיר + שם מלא)
+  // שליחה אוטומטית ל-Firebase Firestore עם חסימת כפילויות (מכשיר + שם מלא, בנפרד לבוקר ולבונוס)
   if (firebaseApi) {
     try {
       const { db, doc, getDoc, setDoc, increment, collection, addDoc, serverTimestamp } = firebaseApi;
-      const devLockRef = doc(db, 'submissionLocks', `${riddleId}_dev_${state.deviceId}`);
-      const stuLockRef = doc(db, 'submissionLocks', `${riddleId}_stu_${studentKey}`);
+      const devLockRef = doc(db, 'submissionLocks', `${lockPrefix}_dev_${state.deviceId}`);
+      const stuLockRef = doc(db, 'submissionLocks', `${lockPrefix}_stu_${studentKey}`);
 
       const [devSnap, stuSnap] = await Promise.all([getDoc(devLockRef), getDoc(stuLockRef)]);
       if (devSnap.exists() || stuSnap.exists()) {
-        showToast('החידה הזו כבר נרשמה בעבר עבור מכשיר או תלמיד/ה זה — הנקודות לא נוספו פעמיים 🔒');
+        showToast(
+          isBonus
+            ? 'חידת הבונוס הזו כבר נרשמה בעבר עבור מכשיר או תלמיד/ה זה — הנקודות לא נוספו פעמיים 🔒'
+            : 'החידה הזו כבר נרשמה בעבר עבור מכשיר או תלמיד/ה זה — הנקודות לא נוספו פעמיים 🔒'
+        );
         return;
       }
 
       // נעילת המכשיר ושם התלמיד/ה ליום זה לפני זקיפת הניקוד (ללא שמירת שם גלוי במסמך הנעילה)
       await Promise.all([
-        setDoc(devLockRef, { className, riddleId, createdAt: serverTimestamp() }),
-        setDoc(stuLockRef, { className, riddleId, createdAt: serverTimestamp() }),
+        setDoc(devLockRef, { className, riddleId, isBonus: Boolean(isBonus), createdAt: serverTimestamp() }),
+        setDoc(stuLockRef, { className, riddleId, isBonus: Boolean(isBonus), createdAt: serverTimestamp() }),
       ]);
 
       const classDocRef = doc(db, 'classScores', className);
@@ -1203,11 +1660,12 @@ async function recordClassPoints({ className, riddleId, points, studentName }) {
       await addDoc(collection(db, 'dailySubmissions'), {
         className,
         riddleId,
+        isBonus: Boolean(isBonus),
         points,
         studentName: cleanName,
         studentKey,
         deviceId: state.deviceId,
-        dateIso: new Date().toISOString().slice(0, 10),
+        dateIso: getIsraelClock().isoDate,
         createdAt: serverTimestamp(),
       });
     } catch {
@@ -1227,15 +1685,17 @@ async function recordClassPoints({ className, riddleId, points, studentName }) {
   // 3. שליחה אוטומטית ל-Google Sheets Webhook (כולל deviceId + studentKey לחסימת כפילויות)
   if (hasSheetsConfigured()) {
     try {
+      const baseDayLabel = CONFIG.riddles.find((r) => r.id === riddleId)?.dayLabel || `יום ${riddleId}`;
       await fetch(CONFIG.googleSheetWebhookUrl, {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
-          dateIso: new Date().toISOString().slice(0, 10),
+          dateIso: getIsraelClock().isoDate,
           timeStr: new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
           riddleId,
-          dayLabel: CONFIG.riddles.find((r) => r.id === riddleId)?.dayLabel || `יום ${riddleId}`,
+          isBonus: Boolean(isBonus),
+          dayLabel: isBonus ? `${baseDayLabel} (בונוס לבית)` : baseDayLabel,
           className,
           studentName: cleanName,
           studentKey,
@@ -1271,6 +1731,7 @@ function updateMascotSpeech() {
   if (!speechEl) return;
 
   const solved = getSolvedCount();
+  const bonusSolved = getSolvedBonusCount();
   const total = CONFIG.riddles.length;
   const pts = getMyEarnedPoints();
   const firstName = state.certProfile.name.trim().split(/\s+/)[0] || '';
@@ -1279,14 +1740,15 @@ function updateMascotSpeech() {
     if (headingEl) headingEl.textContent = 'מוכנים לאתגר העברית של הראל? 🚀';
     speechEl.textContent =
       'בחרו את הכיתה שלכם, הכניסו את שמכם והתחילו לצבור נקודות לאליפות!';
-  } else if (solved === 0) {
+  } else if (solved === 0 && bonusSolved === 0) {
     if (headingEl) headingEl.textContent = `קדימה ${firstName}, כיתה ${state.selectedClass} יוצאת לדרך! 🚀`;
     speechEl.textContent = `חידה אחת מדויקת שווה עד ${
       CONFIG.pointsPerRiddle + CONFIG.firstTryBonus
-    } נקודות לכיתה ומדבקת הישג ראשונה!`;
+    } נקודות לכיתה (+${CONFIG.bonusPoints || 5} נק' בבונוס לבית)!`;
   } else if (solved < total) {
     if (headingEl) headingEl.textContent = `כיתה ${state.selectedClass} בדרך לפסגה! ✨`;
-    speechEl.textContent = `כל הכבוד ${firstName} — כבר פיצחת ${solved} מתוך ${total} חידות והבאת ${pts} נקודות לכיתה!`;
+    const bonusText = bonusSolved > 0 ? ` וגם ${bonusSolved} חידות בונוס לבית` : '';
+    speechEl.textContent = `כל הכבוד ${firstName} — כבר פיצחת ${solved} מתוך ${total} חידות${bonusText} והבאת ${pts} נקודות לכיתה!`;
   } else {
     if (headingEl) headingEl.textContent = `אלופי העברית של הראל! 🏆`;
     speechEl.textContent = `הישג נפלא, ${firstName}! פיצחת את כל ${total} החידות והבאת ${pts} נקודות נהדרות לכיתה ${state.selectedClass}!`;
@@ -1371,7 +1833,7 @@ function renderClassPicker() {
     heroNameInput.value = state.certProfile.name;
   }
 
-  const classLocked = getSolvedCount() > 0 && !state.teacherMode;
+  const classLocked = getSolvedCount() + getSolvedBonusCount() > 0 && !state.teacherMode;
   renderGroupedClassChips(chipsEl);
 
   const isRegistered = Boolean(state.selectedClass && hasValidStudentName());
@@ -1393,7 +1855,12 @@ function renderClassPicker() {
 }
 
 function selectStudentClass(cls) {
-  if (getSolvedCount() > 0 && !state.teacherMode && state.selectedClass && state.selectedClass !== cls) {
+  if (
+    getSolvedCount() + getSolvedBonusCount() > 0 &&
+    !state.teacherMode &&
+    state.selectedClass &&
+    state.selectedClass !== cls
+  ) {
     showToast('לא ניתן להחליף כיתה לאחר שכבר נצברו נקודות מהמכשיר הזה 🔒');
     return;
   }
@@ -1537,11 +2004,15 @@ function renderRoadmap() {
   if (!grid) return;
   grid.innerHTML = '';
 
+  const openHourLabel = `${String(CONFIG.dailyOpenHour || 8).padStart(2, '0')}:00`;
+
   CONFIG.riddles.forEach((riddle, index) => {
     const unlocked = isDayUnlocked(index);
     const today = isDayToday(index);
     const solvedEntry = state.solvedMeta[riddle.id];
     const solved = Boolean(solvedEntry);
+    const bonusSolved = Boolean(state.solvedBonusMeta[riddle.id]);
+    const bonusWindow = getBonusWindowState(riddle.id);
     const dateLabel = formatShortHebrewDate(CONFIG.dayDates[index]);
 
     const card = document.createElement('button');
@@ -1566,25 +2037,40 @@ function renderRoadmap() {
       ptsHtml = `<span class="day-card__pts">+${CONFIG.pointsPerRiddle} נק'</span>`;
       ctaHtml = `<span class="day-card__cta">${getLockSvg()}<span>נעול</span></span>`;
       cardTitle = 'אתגר סודי';
-      cardDesc = `החידה תיחשף אוטומטית ב-${dateLabel} — יש למה לחכות!`;
+      cardDesc = `החידה תיחשף אוטומטית ב-${dateLabel} בשעה ${openHourLabel} — יש למה לחכות!`;
     } else if (solved) {
       statusHtml = `<span class="day-card__status day-card__status--done">${getCheckSvg()}<span>הושלם!</span></span>`;
-      ptsHtml = `<span class="day-card__pts">+${solvedEntry.points} נק' נצברו ✓</span>`;
-      ctaHtml = `<span class="day-card__cta"><span>לחידה ול"דקה של עברית"</span>${getArrowLeftSvg()}</span>`;
+      const dayTotalPts =
+        (Number(solvedEntry.points) || 0) + (bonusSolved ? Number(state.solvedBonusMeta[riddle.id]?.points) || CONFIG.bonusPoints : 0);
+      ptsHtml = `<span class="day-card__pts">+${dayTotalPts} נק' נצברו ✓</span>`;
+      ctaHtml = `<span class="day-card__cta"><span>לחידה ולבונוס לבית</span>${getArrowLeftSvg()}</span>`;
       cardTitle = riddle.category;
-      cardDesc = 'החידה נפתרה בהצלחה! לחצו כדי לצפות שוב בפתרון ולקרוא את "דקה של עברית".';
+      cardDesc = bonusSolved
+        ? 'הושלמו גם חידת היום וגם שאלת הבונוס לבית! לחצו לצפייה מחדש.'
+        : 'החידה נפתרה בהצלחה! אל תשכחו את שאלת הבונוס לבית (+5 נק\').';
     } else if (today) {
       statusHtml = `<span class="day-card__status day-card__status--today">🔥 פתוח היום!</span>`;
       ptsHtml = `<span class="day-card__pts">עד +${CONFIG.pointsPerRiddle + CONFIG.firstTryBonus} נק'</span>`;
       ctaHtml = `<span class="day-card__cta"><span>לפתיחת אתגר היום</span>${getArrowLeftSvg()}</span>`;
       cardTitle = riddle.category;
-      cardDesc = 'לחצו כדי לפתור את החידה היומית ולקרוא את "דקה של עברית"!';
+      cardDesc = 'לחצו כדי לקרוא את "דקה של עברית", לפתור את חידת היום ולגלות את הבונוס לבית!';
     } else {
       statusHtml = `<span class="day-card__status day-card__status--open">פתוח</span>`;
       ptsHtml = `<span class="day-card__pts">עד +${CONFIG.pointsPerRiddle + CONFIG.firstTryBonus} נק'</span>`;
       ctaHtml = `<span class="day-card__cta"><span>לפתיחת אתגר היום</span>${getArrowLeftSvg()}</span>`;
       cardTitle = riddle.category;
       cardDesc = 'לחצו כדי לפתור את החידה היומית ולקרוא את "דקה של עברית"!';
+    }
+
+    let bonusTagHtml = '';
+    if (bonusSolved) {
+      bonusTagHtml = `<span class="day-card__bonus-tag day-card__bonus-tag--done">🏠 בונוס לבית הושלם ✓ (+${CONFIG.bonusPoints} נק')</span>`;
+    } else if (bonusWindow.status === 'open') {
+      bonusTagHtml = `<span class="day-card__bonus-tag day-card__bonus-tag--live">🔥 בונוס לבית פתוח עכשיו! (${bonusWindow.windowLabel} · +${CONFIG.bonusPoints} נק')</span>`;
+    } else if (bonusWindow.status === 'teacher') {
+      bonusTagHtml = `<span class="day-card__bonus-tag day-card__bonus-tag--live">🏠 בונוס לבית: ${bonusWindow.windowLabel} (פתוח למורה)</span>`;
+    } else {
+      bonusTagHtml = `<span class="day-card__bonus-tag">🏠 בונוס לבית: ${bonusWindow.windowLabel} (+${CONFIG.bonusPoints} נק')</span>`;
     }
 
     card.innerHTML = `
@@ -1601,6 +2087,7 @@ function renderRoadmap() {
         </div>
         <h3 class="day-card__topic">${cardTitle}</h3>
         <p class="day-card__desc">${cardDesc}</p>
+        ${bonusTagHtml}
       </div>
       <div class="day-card__bottom">
         ${ptsHtml}
@@ -1610,7 +2097,7 @@ function renderRoadmap() {
 
     card.addEventListener('click', () => {
       if (!unlocked) {
-        showToast(`חידת ${riddle.dayLabel} תיפתח אוטומטית בתאריך ${dateLabel}. סבלנות! ⏳`);
+        showToast(`חידת ${riddle.dayLabel} תיפתח אוטומטית בתאריך ${dateLabel} בשעה ${openHourLabel}. סבלנות! ⏳`);
         return;
       }
       openRiddleModal(riddle.id);
@@ -1660,7 +2147,7 @@ function renderRoadmap() {
 
   peakCard.addEventListener('click', () => {
     if (!peakUnlocked) {
-      showToast(`מתחם יום השיא ייפתח אוטומטית בתאריך ${peakDateLabel}.`);
+      showToast(`מתחם יום השיא ייפתח אוטומטית בתאריך ${peakDateLabel} בשעה ${openHourLabel}.`);
       return;
     }
     const peakSection = document.getElementById('peak-day-section');
@@ -1690,31 +2177,44 @@ function renderHeroTodayButton() {
   const btn = document.getElementById('hero-today-challenge-btn');
   if (!btn) return;
 
+  const openHourLabel = `${String(CONFIG.dailyOpenHour || 8).padStart(2, '0')}:00`;
   const target = getTargetTodayRiddle();
   if (!target) {
     const firstDate = formatShortHebrewDate(CONFIG.dayDates[0]);
     btn.classList.add('hero-today-btn--upcoming');
-    btn.textContent = `🗓️ האתגר הראשון ייפתח ב-${firstDate} · למפת המסע ↓`;
+    btn.textContent = `🗓️ האתגר הראשון ייפתח ב-${firstDate} בשעה ${openHourLabel} · למפת המסע ↓`;
     return;
   }
 
   btn.classList.remove('hero-today-btn--upcoming');
   const isSolved = Boolean(state.solvedMeta[target.id]);
-  btn.textContent = isSolved
-    ? `✅ אתגר ${target.dayLabel} הושלם — לפתיחה מחדש ←`
-    : `🚀 ישר לאתגר של היום (${target.dayLabel}) ←`;
+  const bonusSolved = Boolean(state.solvedBonusMeta[target.id]);
+  const bonusWindow = getBonusWindowState(target.id);
+
+  if (isSolved && !bonusSolved && bonusWindow.status === 'open') {
+    btn.textContent = `🏠 שאלת בונוס לבית פתוחה עכשיו! (${target.dayLabel} · +${CONFIG.bonusPoints} נק') ←`;
+  } else if (isSolved) {
+    btn.textContent = `✅ אתגר ${target.dayLabel} הושלם — לפתיחה מחדש ←`;
+  } else {
+    btn.textContent = `🚀 ישר לאתגר של היום (${target.dayLabel}) ←`;
+  }
 }
 
 function handleHeroTodayClick() {
+  const openHourLabel = `${String(CONFIG.dailyOpenHour || 8).padStart(2, '0')}:00`;
   const target = getTargetTodayRiddle();
   if (!target) {
     const firstDate = formatShortHebrewDate(CONFIG.dayDates[0]);
     const roadmap = document.getElementById('roadmap-section');
     if (roadmap) roadmap.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    showToast(`האתגר הראשון ייפתח אוטומטית בתאריך ${firstDate} — בינתיים בחרו כיתה והתכוננו! ⏳`);
+    showToast(`האתגר הראשון ייפתח אוטומטית בתאריך ${firstDate} בשעה ${openHourLabel} — בינתיים בחרו כיתה והתכוננו! ⏳`);
     return;
   }
-  openRiddleModal(target.id);
+  const openBonusDirect =
+    Boolean(state.solvedMeta[target.id]) &&
+    !state.solvedBonusMeta[target.id] &&
+    getBonusWindowState(target.id).status === 'open';
+  openRiddleModal(target.id, openBonusDirect ? 'bonus' : 'story');
 }
 
 // --- מדף תגי ההישגים (מדבקות) ---
@@ -1944,7 +2444,7 @@ function renderModalClassChips() {
   renderGroupedClassChips(container);
 }
 
-function openRiddleModal(riddleId) {
+function openRiddleModal(riddleId, initialTab = 'story') {
   const riddle = CONFIG.riddles.find((r) => r.id === riddleId);
   if (!riddle) return;
 
@@ -1972,6 +2472,7 @@ function openRiddleModal(riddleId) {
 
   const solvedEntry = state.solvedMeta[riddle.id];
   const alreadySolved = Boolean(solvedEntry);
+  const bonusSolvedEntry = state.solvedBonusMeta[riddle.id];
 
   const illustrationEl = document.getElementById('modal-illustration');
 
@@ -2053,17 +2554,29 @@ function openRiddleModal(riddleId) {
     dykTextEl.textContent = riddle.didYouKnow;
     if (unlockedBadgeEl) unlockedBadgeEl.textContent = `🏅 תג פתוח: ${riddle.badgeName}`;
     dykEl.hidden = false;
-    updateWhatsappShareButton(riddle, solvedEntry.points, solvedEntry.className || state.selectedClass);
+    const combinedPts =
+      (Number(solvedEntry.points) || 0) + (bonusSolvedEntry ? Number(bonusSolvedEntry.points) || CONFIG.bonusPoints : 0);
+    updateWhatsappShareButton(riddle, combinedPts, solvedEntry.className || state.selectedClass);
   } else {
     feedbackEl.hidden = true;
     feedbackEl.textContent = '';
     dykEl.hidden = true;
     dykTextEl.textContent = '';
-    updateWhatsappShareButton(null, 0, '');
+    if (bonusSolvedEntry) {
+      updateWhatsappShareButton(
+        riddle,
+        Number(bonusSolvedEntry.points) || CONFIG.bonusPoints,
+        bonusSolvedEntry.className || state.selectedClass
+      );
+    } else {
+      updateWhatsappShareButton(null, 0, '');
+    }
   }
 
   renderDailyStory(riddle);
-  setRiddleModalTab('story');
+  renderBonusPanel(riddle);
+  startBonusWindowTicker(riddle);
+  setRiddleModalTab(initialTab);
 
   modal.hidden = false;
   document.body.style.overflow = 'hidden';
@@ -2103,27 +2616,336 @@ function renderDailyStory(riddle) {
   }
 }
 
+function updateBonusStatusText(riddle, win, bonusSolvedEntry) {
+  const statusBar = document.getElementById('bonus-status-bar');
+  const countdownEl = document.getElementById('bonus-countdown-timer');
+  const bonusTab = document.getElementById('modal-tab-bonus');
+  const goBonusBtn = document.getElementById('modal-go-bonus-btn');
+  const dateLabel = formatShortHebrewDate(CONFIG.dayDates[riddle.id - 1]);
+  const bonusPts = CONFIG.bonusPoints || 5;
+  const bonusSolved = Boolean(bonusSolvedEntry);
+
+  if (bonusTab) {
+    bonusTab.classList.toggle('is-live-now', win.status === 'open' && !bonusSolved);
+    if (bonusSolved) {
+      bonusTab.textContent = '🏠 בונוס ✓';
+    } else if (win.status === 'open') {
+      bonusTab.textContent = '🏠 בונוס (פתוח!)';
+    } else {
+      bonusTab.textContent = '🏠 בונוס לבית';
+    }
+  }
+
+  if (goBonusBtn) {
+    if (bonusSolved) {
+      goBonusBtn.textContent = '🏠 צפייה בפתרון הבונוס לבית ✓ ←';
+    } else if (win.status === 'open' || win.status === 'teacher') {
+      goBonusBtn.textContent = `🏠 שאלת הבונוס לבית פתוחה עכשיו (+${bonusPts} נק') ←`;
+    } else {
+      goBonusBtn.textContent = `🏠 מעבר לשאלת בונוס לבית (${win.windowLabel} · +${bonusPts} נק') ←`;
+    }
+  }
+
+  if (statusBar) {
+    statusBar.classList.remove('is-open', 'is-done');
+    if (bonusSolved) {
+      statusBar.classList.add('is-done');
+      statusBar.textContent = `✅ כל הכבוד! פתרת את שאלת הבונוס לבית של ${riddle.dayLabel} (+${
+        bonusSolvedEntry.points || bonusPts
+      } נקודות לכיתה!)`;
+    } else if (win.status === 'teacher') {
+      statusBar.classList.add('is-open');
+      statusBar.textContent = `🔓 מצב בדיקה למורה — שאלת הבונוס פתוחה לבדיקה (לתלמידים: ${dateLabel} בין ${win.windowLabel})`;
+    } else if (win.status === 'open') {
+      statusBar.classList.add('is-open');
+      statusBar.textContent = `🟢 שאלת הבונוס לבית פתוחה עכשיו! (${win.windowLabel}) · נותרו ${formatCountdownHms(
+        win.secondsRemaining
+      )}`;
+    } else if (win.status === 'before') {
+      statusBar.textContent = `⏳ שאלת הבונוס לבית תיפתח היום (${dateLabel}) בשעות ${win.windowLabel} · נפתחת בעוד ${formatCountdownHms(
+        win.secondsRemaining
+      )}`;
+    } else if (win.status === 'upcoming_day') {
+      statusBar.textContent = `🗓️ שאלת הבונוס לבית תיפתח ב-${dateLabel} בין השעות ${win.windowLabel}`;
+    } else {
+      statusBar.textContent = `🔒 חלון הבונוס לבית של ${riddle.dayLabel} (${dateLabel}, ${win.windowLabel}) הסתיים`;
+    }
+  }
+
+  if (countdownEl && !bonusSolved && win.status === 'before') {
+    countdownEl.textContent = `נפתח בעוד ${formatCountdownHms(win.secondsRemaining)}`;
+    countdownEl.hidden = false;
+  }
+}
+
+function renderBonusPanel(riddle) {
+  const bonus = CONFIG.bonusRiddles?.[riddle.id];
+  const lockedView = document.getElementById('bonus-locked-view');
+  const activeView = document.getElementById('bonus-active-view');
+  const lockedTitle = document.getElementById('bonus-locked-title');
+  const lockedDesc = document.getElementById('bonus-locked-desc');
+  const countdownEl = document.getElementById('bonus-countdown-timer');
+  const categoryPill = document.getElementById('bonus-category-pill');
+  const illustrationEl = document.getElementById('bonus-illustration');
+  const questionEl = document.getElementById('bonus-question');
+  const optionsEl = document.getElementById('bonus-options');
+  const feedbackEl = document.getElementById('bonus-feedback');
+  const dykEl = document.getElementById('bonus-dyk');
+  const dykTextEl = document.getElementById('bonus-dyk-text');
+
+  if (!bonus || !lockedView || !activeView || !optionsEl) return;
+
+  const bonusSolvedEntry = state.solvedBonusMeta[riddle.id];
+  const bonusSolved = Boolean(bonusSolvedEntry);
+  const win = getBonusWindowState(riddle.id);
+  const dateLabel = formatShortHebrewDate(CONFIG.dayDates[riddle.id - 1]);
+  const bonusPts = CONFIG.bonusPoints || 5;
+
+  updateBonusStatusText(riddle, win, bonusSolvedEntry);
+
+  const canShowBonus = bonusSolved || win.status === 'open' || win.status === 'teacher';
+  if (!canShowBonus) {
+    lockedView.hidden = false;
+    activeView.hidden = true;
+
+    if (win.status === 'before') {
+      if (lockedTitle) lockedTitle.textContent = 'שאלת הבונוס לבית תיפתח היום! 🏠';
+      if (lockedDesc) {
+        lockedDesc.textContent = `חלון הבונוס של ${riddle.dayLabel} (${dateLabel}) פתוח לשעה אחת בלבד בין ${win.windowLabel} ושווה +${bonusPts} נקודות נוספות לכיתה!`;
+      }
+      if (countdownEl) {
+        countdownEl.textContent = `נפתח בעוד ${formatCountdownHms(win.secondsRemaining)}`;
+        countdownEl.hidden = false;
+      }
+    } else if (win.status === 'upcoming_day') {
+      if (lockedTitle) lockedTitle.textContent = 'שאלת הבונוס לבית תיפתח בקרוב! 🗓️';
+      if (lockedDesc) {
+        lockedDesc.textContent = `החידה תיפתח בתאריך ${dateLabel} בין השעות ${win.windowLabel} למשך שעה אחת (+${bonusPts} נקודות לכיתה).`;
+      }
+      if (countdownEl) countdownEl.hidden = true;
+    } else {
+      if (lockedTitle) lockedTitle.textContent = 'חלון הבונוס לבית הסתיים ⏳';
+      if (lockedDesc) {
+        lockedDesc.textContent = `שאלת הבונוס של ${riddle.dayLabel} הייתה פתוחה ב-${dateLabel} בין ${win.windowLabel}. נתראה בשאלת הבונוס של היום הבא!`;
+      }
+      if (countdownEl) countdownEl.hidden = true;
+    }
+    return;
+  }
+
+  lockedView.hidden = true;
+  activeView.hidden = false;
+
+  if (categoryPill) categoryPill.textContent = `🏠 בונוס לבית · ${bonus.category}`;
+  if (questionEl) questionEl.textContent = bonus.question;
+
+  if (illustrationEl) {
+    if (bonus.svgIllustration && bonus.svgIllustration.trim()) {
+      illustrationEl.innerHTML = bonus.svgIllustration;
+      illustrationEl.hidden = false;
+    } else {
+      illustrationEl.innerHTML = '';
+      illustrationEl.hidden = true;
+    }
+  }
+
+  optionsEl.innerHTML = '';
+  bonus.options.forEach((optionText, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'option-btn';
+    btn.id = `bonus-opt-${idx}`;
+    btn.innerHTML = `
+      <span class="option-btn__letter">${HEBREW_LETTERS[idx] || idx + 1}</span>
+      <span>${optionText}</span>
+    `;
+
+    if (bonusSolved) {
+      btn.disabled = true;
+      if (idx === bonus.correctIndex) btn.classList.add('option-btn--correct');
+    } else {
+      btn.addEventListener('click', () => handleBonusOptionSelect(riddle, bonus, idx, btn));
+    }
+    optionsEl.appendChild(btn);
+  });
+
+  if (bonusSolved) {
+    if (feedbackEl) {
+      feedbackEl.className = 'feedback-box feedback-box--success';
+      feedbackEl.textContent = `שאלת הבונוס לבית נפתרה בהצלחה! (+${bonusSolvedEntry.points || bonusPts} נקודות${
+        bonusSolvedEntry.className ? ` לכיתה ${bonusSolvedEntry.className}` : ''
+      })`;
+      feedbackEl.hidden = false;
+    }
+    if (dykTextEl) dykTextEl.textContent = bonus.didYouKnow;
+    if (dykEl) dykEl.hidden = false;
+  } else {
+    if (feedbackEl) {
+      feedbackEl.hidden = true;
+      feedbackEl.textContent = '';
+    }
+    if (dykEl) dykEl.hidden = true;
+    if (dykTextEl) dykTextEl.textContent = '';
+  }
+}
+
+function startBonusWindowTicker(riddle) {
+  if (bonusCountdownInterval) {
+    clearInterval(bonusCountdownInterval);
+    bonusCountdownInterval = null;
+  }
+
+  let lastStatus = getBonusWindowState(riddle.id).status;
+
+  bonusCountdownInterval = setInterval(() => {
+    const modal = document.getElementById('riddle-modal');
+    if (!modal || modal.hidden || state.activeRiddleId !== riddle.id) {
+      clearInterval(bonusCountdownInterval);
+      bonusCountdownInterval = null;
+      return;
+    }
+
+    const win = getBonusWindowState(riddle.id);
+    if (win.status !== lastStatus) {
+      lastStatus = win.status;
+      renderBonusPanel(riddle);
+      renderRoadmap();
+      return;
+    }
+
+    updateBonusStatusText(riddle, win, state.solvedBonusMeta[riddle.id]);
+  }, 1000);
+}
+
+function handleBonusOptionSelect(riddle, bonus, chosenIndex, clickedBtn) {
+  const optionsEl = document.getElementById('bonus-options');
+  const feedbackEl = document.getElementById('bonus-feedback');
+  const dykEl = document.getElementById('bonus-dyk');
+  const dykTextEl = document.getElementById('bonus-dyk-text');
+  const modalClassPrompt = document.getElementById('modal-class-prompt');
+
+  const win = getBonusWindowState(riddle.id);
+  if (!state.teacherMode && win.status !== 'open') {
+    showToast('חלון הבונוס לבית הסתיים — נתראה בשאלת הבונוס של היום הבא! ⏳');
+    renderBonusPanel(riddle);
+    renderRoadmap();
+    return;
+  }
+
+  // מחייבים שם מלא + כיתה לפני זקיפת נקודות הבונוס (במצב בדיקה למורה לא נדרש)
+  if (
+    !state.teacherMode &&
+    (!state.selectedClass || !hasValidStudentName()) &&
+    chosenIndex === bonus.correctIndex
+  ) {
+    setRiddleModalTab('riddle');
+    if (modalClassPrompt) {
+      const modalNameInput = document.getElementById('modal-student-name');
+      if (modalNameInput) modalNameInput.value = state.certProfile.name;
+      renderModalClassChips();
+      modalClassPrompt.hidden = false;
+      modalClassPrompt.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (!hasValidStudentName() && modalNameInput) modalNameInput.focus();
+    }
+    showToast('רגע לפני נקודות הבונוס — הקלידו שם מלא ובחרו כיתה כדי שהניקוד יירשם לכיתה! 🏫');
+    return;
+  }
+
+  if (chosenIndex === bonus.correctIndex) {
+    const allButtons = optionsEl.querySelectorAll('.option-btn');
+    allButtons.forEach((b) => {
+      b.disabled = true;
+      b.classList.remove('option-btn--wrong');
+    });
+    clickedBtn.classList.add('option-btn--correct');
+
+    const bonusPts = CONFIG.bonusPoints || 5;
+    const praise = PRAISE_PHRASES[Math.floor(Math.random() * PRAISE_PHRASES.length)];
+
+    if (feedbackEl) {
+      feedbackEl.className = 'feedback-box feedback-box--success';
+      feedbackEl.textContent =
+        state.teacherMode && !state.selectedClass
+          ? `${praise} (מצב בדיקה למורה — לא נרשמות נקודות בענן)`
+          : `${praise} +${bonusPts} נקודות בונוס לבית נוספו אוטומטית לכיתה ${state.selectedClass}! 🏠⭐`;
+      feedbackEl.hidden = false;
+    }
+
+    if (dykTextEl) dykTextEl.textContent = bonus.didYouKnow;
+    if (dykEl) {
+      dykEl.hidden = false;
+      dykEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    state.solvedBonusMeta[riddle.id] = {
+      points: bonusPts,
+      className: state.selectedClass,
+      solvedAt: new Date().toISOString(),
+    };
+    saveLocalState();
+
+    recordClassPoints({
+      className: state.selectedClass,
+      riddleId: riddle.id,
+      points: bonusPts,
+      studentName: state.certProfile.name,
+      isBonus: true,
+    });
+
+    const mainPts = Number(state.solvedMeta[riddle.id]?.points) || 0;
+    updateWhatsappShareButton(riddle, mainPts + bonusPts, state.selectedClass);
+    updateBonusStatusText(riddle, getBonusWindowState(riddle.id), state.solvedBonusMeta[riddle.id]);
+
+    playChime('success');
+    launchConfetti();
+    renderProgressSummary();
+    renderRoadmap();
+    renderClassPicker();
+    updateMascotSpeech();
+    updateCertificatePreview();
+  } else {
+    clickedBtn.classList.remove('option-btn--wrong');
+    void clickedBtn.offsetWidth;
+    clickedBtn.classList.add('option-btn--wrong');
+
+    playChime('error');
+    if (feedbackEl) {
+      feedbackEl.className = 'feedback-box feedback-box--error';
+      feedbackEl.textContent = `כמעט! נסו שוב — שאלת הבונוס שווה +${CONFIG.bonusPoints || 5} נקודות לכיתה ⭐`;
+      feedbackEl.hidden = false;
+    }
+  }
+}
+
 function setRiddleModalTab(tab) {
-  const isStory = tab === 'story';
+  const activeTab = tab === 'riddle' || tab === 'bonus' ? tab : 'story';
   const riddleTab = document.getElementById('modal-tab-riddle');
   const storyTab = document.getElementById('modal-tab-story');
+  const bonusTab = document.getElementById('modal-tab-bonus');
   const riddlePanel = document.getElementById('modal-panel-riddle');
   const storyPanel = document.getElementById('modal-panel-story');
+  const bonusPanel = document.getElementById('modal-panel-bonus');
   const dialog = document.querySelector('#riddle-modal .modal-dialog');
 
-  if (riddleTab) {
-    riddleTab.classList.toggle('is-active', !isStory);
-    riddleTab.setAttribute('aria-selected', String(!isStory));
-  }
   if (storyTab) {
-    storyTab.classList.toggle('is-active', isStory);
-    storyTab.setAttribute('aria-selected', String(isStory));
+    storyTab.classList.toggle('is-active', activeTab === 'story');
+    storyTab.setAttribute('aria-selected', String(activeTab === 'story'));
   }
-  if (riddlePanel) riddlePanel.hidden = isStory;
-  if (storyPanel) storyPanel.hidden = !isStory;
+  if (riddleTab) {
+    riddleTab.classList.toggle('is-active', activeTab === 'riddle');
+    riddleTab.setAttribute('aria-selected', String(activeTab === 'riddle'));
+  }
+  if (bonusTab) {
+    bonusTab.classList.toggle('is-active', activeTab === 'bonus');
+    bonusTab.setAttribute('aria-selected', String(activeTab === 'bonus'));
+  }
+
+  if (storyPanel) storyPanel.hidden = activeTab !== 'story';
+  if (riddlePanel) riddlePanel.hidden = activeTab !== 'riddle';
+  if (bonusPanel) bonusPanel.hidden = activeTab !== 'bonus';
   if (dialog) dialog.scrollTop = 0;
 
-  if (isStory && state.activeRiddleId) {
+  if (activeTab === 'story' && state.activeRiddleId) {
     const backBtn = document.getElementById('story-back-riddle-btn');
     if (backBtn) {
       const isSolved = Boolean(state.solvedMeta[state.activeRiddleId]);
@@ -2205,7 +3027,8 @@ function handleOptionSelect(riddle, chosenIndex, clickedBtn) {
     if (unlockedBadgeEl) unlockedBadgeEl.textContent = `🏅 זכית במדבקה: ${riddle.badgeName}`;
     dykEl.hidden = false;
     dykEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    updateWhatsappShareButton(riddle, earnedPoints, state.selectedClass);
+    const bonusPts = Number(state.solvedBonusMeta[riddle.id]?.points) || 0;
+    updateWhatsappShareButton(riddle, earnedPoints + bonusPts, state.selectedClass);
 
     state.solvedMeta[riddle.id] = {
       points: earnedPoints,
@@ -2249,6 +3072,11 @@ function closeRiddleModal() {
   modal.hidden = true;
   document.body.style.overflow = '';
   state.activeRiddleId = null;
+
+  if (bonusCountdownInterval) {
+    clearInterval(bonusCountdownInterval);
+    bonusCountdownInterval = null;
+  }
 
   if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
     lastFocusedElement.focus();
@@ -3194,6 +4022,7 @@ function setTeacherMode(enabled) {
     // שמירת תמונת מצב לפני הבדיקה — כך שביציאה כל נתוני הבדיקה נמחקים אוטומטית
     preTeacherSnapshot = {
       solvedMeta: JSON.parse(JSON.stringify(state.solvedMeta)),
+      solvedBonusMeta: JSON.parse(JSON.stringify(state.solvedBonusMeta)),
       selectedClass: state.selectedClass,
       classScores: JSON.parse(JSON.stringify(state.classScores)),
       certProfile: { ...state.certProfile },
@@ -3209,6 +4038,7 @@ function setTeacherMode(enabled) {
     closeQrPosterModal();
     if (preTeacherSnapshot) {
       state.solvedMeta = preTeacherSnapshot.solvedMeta;
+      state.solvedBonusMeta = preTeacherSnapshot.solvedBonusMeta || {};
       state.selectedClass = preTeacherSnapshot.selectedClass;
       state.classScores = preTeacherSnapshot.classScores;
       state.certProfile = preTeacherSnapshot.certProfile;
@@ -3252,7 +4082,7 @@ function setTeacherMode(enabled) {
 
   showToast(
     enabled
-      ? 'מצב בדיקה למורה הופעל — כל 6 החידות ויום השיא פתוחים ללא שמירה (אפשר לבדוק חופשי בלי להירשם!).'
+      ? 'מצב בדיקה למורה הופעל — כל 6 החידות, שאלות הבונוס לבית ויום השיא פתוחים ללא שמירה (אפשר לבדוק חופשי בלי להירשם!).'
       : 'יצאת ממצב בדיקה למורה — נתוני הבדיקה נוקו אוטומטית.'
   );
 }
@@ -3271,6 +4101,7 @@ function toggleTeacherReport(open) {
 
 function resetProgressForTesting() {
   state.solvedMeta = {};
+  state.solvedBonusMeta = {};
   state.selectedClass = '';
   state.inventedWord = null;
   if (!firebaseApi) {
@@ -3279,6 +4110,7 @@ function resetProgressForTesting() {
   state.certProfile = { name: '', className: '', gender: 'female' };
   preTeacherSnapshot = {
     solvedMeta: {},
+    solvedBonusMeta: {},
     selectedClass: '',
     classScores: createEmptyScoresMap(),
     certProfile: { name: '', className: '', gender: 'female' },
@@ -3294,8 +4126,9 @@ function resetProgressForTesting() {
   } catch {
     // התעלמות שקטה
   }
-  // ניקוי עוגיית החידות הפתורות לבדיקת המורה בלבד
+  // ניקוי עוגיות החידות הפתורות לבדיקת המורה בלבד
   writeCookie(COOKIE_KEYS.SOLVED_IDS, '', -1);
+  writeCookie(COOKIE_KEYS.BONUS_IDS, '', -1);
 
   const heroNameInput = document.getElementById('hero-student-name');
   const modalNameInput = document.getElementById('modal-student-name');
@@ -3393,7 +4226,7 @@ function bindEvents() {
     heroTodayBtn.addEventListener('click', handleHeroTodayClick);
   }
 
-  // מודאל חידה ורמז + לשונית "דקה של עברית"
+  // מודאל חידה ורמז + לשוניות "דקה של עברית" ו-"בונוס לבית"
   const modal = document.getElementById('riddle-modal');
   const closeBtn = document.getElementById('modal-close-btn');
   const doneBtn = document.getElementById('modal-done-btn');
@@ -3401,15 +4234,21 @@ function bindEvents() {
   const hintText = document.getElementById('modal-hint-text');
   const modalTabRiddle = document.getElementById('modal-tab-riddle');
   const modalTabStory = document.getElementById('modal-tab-story');
+  const modalTabBonus = document.getElementById('modal-tab-bonus');
   const modalGoStoryBtn = document.getElementById('modal-go-story-btn');
+  const modalGoBonusBtn = document.getElementById('modal-go-bonus-btn');
   const storyBackRiddleBtn = document.getElementById('story-back-riddle-btn');
+  const bonusBackRiddleBtn = document.getElementById('bonus-back-riddle-btn');
 
   if (closeBtn) closeBtn.addEventListener('click', closeRiddleModal);
   if (doneBtn) doneBtn.addEventListener('click', closeRiddleModal);
   if (modalTabRiddle) modalTabRiddle.addEventListener('click', () => setRiddleModalTab('riddle'));
   if (modalTabStory) modalTabStory.addEventListener('click', () => setRiddleModalTab('story'));
+  if (modalTabBonus) modalTabBonus.addEventListener('click', () => setRiddleModalTab('bonus'));
   if (modalGoStoryBtn) modalGoStoryBtn.addEventListener('click', () => setRiddleModalTab('story'));
+  if (modalGoBonusBtn) modalGoBonusBtn.addEventListener('click', () => setRiddleModalTab('bonus'));
   if (storyBackRiddleBtn) storyBackRiddleBtn.addEventListener('click', () => setRiddleModalTab('riddle'));
+  if (bonusBackRiddleBtn) bonusBackRiddleBtn.addEventListener('click', () => setRiddleModalTab('riddle'));
   if (modal) {
     modal.addEventListener('click', (event) => {
       if (event.target === modal) closeRiddleModal();
@@ -3651,6 +4490,14 @@ function initApp() {
   renderPeakDaySection();
   updateMascotSpeech();
   initCloudSync();
+
+  // רענון אוטומטי מדי דקה כדי שפתיחות 08:00 וחלונות הבונוס (16:00–17:00 / שישי 13:00–14:00) יתעדכנו ללא רענון דף
+  setInterval(() => {
+    if (!state.teacherMode) {
+      renderRoadmap();
+      renderPeakDaySection();
+    }
+  }, 60000);
 }
 
 document.addEventListener('DOMContentLoaded', initApp);

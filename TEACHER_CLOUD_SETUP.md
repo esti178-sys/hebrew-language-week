@@ -291,7 +291,7 @@ service cloud.firestore {
     match /classScores/{classId} {
       allow read: if true;
       allow create: if request.resource.data.total is int
-                    && request.resource.data.total >= 10
+                    && request.resource.data.total >= 5
                     && request.resource.data.total <= 12;
       allow update: if request.resource.data.total is int
                     && resource.data.total is int
@@ -301,7 +301,7 @@ service cloud.firestore {
     }
     match /dailySubmissions/{docId} {
       allow create: if request.resource.data.points is int
-                    && request.resource.data.points >= 10
+                    && request.resource.data.points >= 5
                     && request.resource.data.points <= 12;
       allow read, update, delete: if false;
     }

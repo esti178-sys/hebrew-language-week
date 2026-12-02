@@ -3283,12 +3283,12 @@ input {
   flex-shrink: 0;
 }
 
-/* לשוניות מודאל יומי ("חידת היום" + "דקה של עברית") */
+/* לשוניות מודאל יומי ("דקה של עברית" + "חידת היום" + "בונוס לבית") */
 .modal-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.45rem;
-  padding: 0.65rem 1.35rem 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 0.65rem 1.15rem 0;
   background-color: var(--bg-page);
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -3301,10 +3301,13 @@ input {
   background-color: transparent;
   color: var(--text-secondary);
   font-family: var(--font-display);
-  font-size: 0.94rem;
+  font-size: 0.88rem;
   font-weight: 800;
-  padding: 0.65rem 0.85rem;
+  padding: 0.62rem 0.5rem;
   cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: background-color var(--transition-fast), color var(--transition-fast),
     border-color var(--transition-fast);
 }
@@ -3323,21 +3326,225 @@ input {
   top: 1px;
 }
 
-.dyk-story-cta {
+.modal-tab--bonus.is-live-now:not(.is-active) {
+  color: var(--mustard-700);
+  background-color: rgba(245, 196, 67, 0.18);
+}
+
+.dyk-actions-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
   margin-top: 0.85rem;
+}
+
+.dyk-bonus-cta {
   width: 100%;
-  padding: 0.62rem 0.95rem;
+  padding: 0.66rem 0.95rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--mustard-500);
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  color: var(--navy-950);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 900;
+  text-align: center;
+  cursor: pointer;
+  transition: transform var(--transition-fast), filter var(--transition-fast);
+}
+
+.dyk-bonus-cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(0.98);
+}
+
+.dyk-story-cta {
+  width: 100%;
+  padding: 0.56rem 0.95rem;
   border-radius: 12px;
   border: 1.5px solid var(--sky-300);
   background-color: #ffffff;
   color: var(--navy-900);
   font-family: var(--font-display);
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   font-weight: 800;
   text-align: center;
   cursor: pointer;
   transition: background-color var(--transition-fast), border-color var(--transition-fast),
     transform var(--transition-fast);
+}
+
+/* לשונית בונוס לבית (16:00–17:00, ובשישי 13:00–14:00) */
+.bonus-status-bar {
+  padding: 0.65rem 0.95rem;
+  border-radius: 12px;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  margin-bottom: 0.9rem;
+  text-align: center;
+  background-color: var(--sky-50);
+  color: var(--navy-900);
+  border: 1px solid var(--sky-200);
+}
+
+.bonus-status-bar.is-open {
+  background-color: var(--mustard-100);
+  border-color: var(--mustard-500);
+  color: var(--navy-950);
+}
+
+.bonus-status-bar.is-done {
+  background-color: var(--success-100);
+  border-color: #86efac;
+  color: var(--success-700);
+}
+
+.bonus-locked-card {
+  text-align: center;
+  padding: 1.6rem 1.2rem;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #f8fbff 0%, #fffdf6 100%);
+  border: 1.5px dashed var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.bonus-locked-card__icon {
+  font-size: 2.3rem;
+  line-height: 1;
+}
+
+.bonus-locked-card__title {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 900;
+  color: var(--navy-900);
+}
+
+.bonus-locked-card__desc {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  max-width: 38ch;
+  line-height: 1.55;
+}
+
+.bonus-countdown {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--sky-600);
+  background-color: #ffffff;
+  border: 1.5px solid var(--sky-200);
+  padding: 0.45rem 1.15rem;
+  border-radius: 999px;
+  direction: ltr;
+}
+
+.bonus-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.bonus-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.75rem;
+  border-radius: 999px;
+  background-color: var(--sky-50);
+  border: 1px solid var(--sky-200);
+  color: var(--sky-600);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.bonus-pts-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.75rem;
+  border-radius: 999px;
+  background-color: var(--mustard-100);
+  color: var(--mustard-700);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+
+.day-card__bonus-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  background-color: var(--mustard-50);
+  color: var(--mustard-700);
+  border: 1px solid var(--mustard-400);
+}
+
+.day-card__bonus-tag.is-done {
+  background-color: var(--success-100);
+  color: var(--success-700);
+  border-color: #86efac;
+}
+
+/* אנימציות CSS עדינות לאיורי חידות הבונוס לבית */
+@keyframes ropeSwing {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.84); }
+}
+
+@keyframes sparkleBlink {
+  0%, 100% { opacity: 0.3; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+
+@keyframes hairPop {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  45% { transform: translateY(-6px) scaleY(1.16); }
+}
+
+@keyframes surfBob {
+  0%, 100% { transform: translate(0, 0) rotate(-3deg); }
+  50% { transform: translate(5px, -6px) rotate(3deg); }
+}
+
+.svg-rope-swing {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: ropeSwing 2.2s ease-in-out infinite;
+}
+
+.svg-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkleBlink 1.8s ease-in-out infinite;
+}
+
+.svg-sparkle--delay {
+  animation-delay: 0.65s;
+}
+
+.svg-hair-pop {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: hairPop 2.1s ease-in-out infinite;
+}
+
+.svg-surf-bob {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: surfBob 2.6s ease-in-out infinite;
 }
 
 .dyk-story-cta:hover {
@@ -3549,6 +3756,19 @@ input {
 
   .gender-toggle {
     grid-template-columns: 1fr;
+  }
+
+  .modal-tabs {
+    padding: 0.55rem 0.55rem 0;
+    gap: 0.25rem;
+  }
+
+  .modal-tab {
+    font-size: 0.76rem;
+    line-height: 1.25;
+    padding: 0.5rem 0.25rem;
+    white-space: normal;
+    text-align: center;
   }
 }
 
