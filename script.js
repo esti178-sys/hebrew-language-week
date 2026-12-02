@@ -36,7 +36,7 @@ const CONFIG = {
   // --- 3. ניקוד אוטומטי, שעת פתיחה יומית וקוד כניסה למצב מורה ---
   pointsPerRiddle: 10, // נקודות בסיס לפתרון חידת הבוקר
   firstTryBonus: 2, // בונוס נוסף לפתרון בניסיון ראשון
-  bonusPoints: 5, // נקודות לפתרון שאלת בונוס לבית (16:00–17:00, ובשישי 13:00–14:00)
+  bonusPoints: 10, // נקודות לפתרון שאלת בונוס לבית (בימי ה', א'–ד' בשעות 16:00–17:00, ובשישי 13:00–14:00)
   dailyOpenHour: 8, // כל יום נפתח אוטומטית בשעה 08:00 בבוקר (שעון ישראל)
   teacherPin: '2026', // קוד סודי לכניסה ל"מצב בדיקה למורה" — שנו לכל קוד שתרצו!
 
@@ -60,20 +60,20 @@ const CONFIG = {
 
   // --- 7. תאריכי הפתיחה האוטומטית של 7 הימים (נפתחים ב-08:00 בבוקר שעון ישראל; מדלגים על שבת 19.12) ---
   dayDates: [
-    '2026-12-17', // יום א' לאתגר — חמישי 17.12
-    '2026-12-18', // יום ב' לאתגר — שישי 18.12
-    '2026-12-20', // יום ג' לאתגר — ראשון 20.12
-    '2026-12-21', // יום ד' לאתגר — שני 21.12
-    '2026-12-22', // יום ה' לאתגר — שלישי 22.12
-    '2026-12-23', // יום ו' לאתגר — רביעי 23.12
-    '2026-12-24', // יום ז' — יום השיא! חמישי 24.12
+    '2026-12-17', // יום 1 — חמישי 17.12 (בונוס 16:00–17:00)
+    '2026-12-18', // יום 2 — שישי 18.12 (בונוס 13:00–14:00)
+    '2026-12-20', // יום 3 — ראשון 20.12 (בונוס 16:00–17:00)
+    '2026-12-21', // יום 4 — שני 21.12 (בונוס 16:00–17:00)
+    '2026-12-22', // יום 5 — שלישי 22.12 (בונוס 16:00–17:00)
+    '2026-12-23', // יום 6 — רביעי 23.12 (בונוס 16:00–17:00)
+    '2026-12-24', // יום 7 — יום השיא! חמישי 24.12
   ],
 
   // --- 8. מערך 6 החידות היומיות של בית ספר הראל (כולל איורי SVG מונפשים מובנים) ---
   riddles: [
     {
       id: 1,
-      dayLabel: "יום א'",
+      dayLabel: 'יום 1',
       icon: '🌙',
       badgeName: 'מחדש/ת מילים',
       category: 'חידת תמונה',
@@ -138,7 +138,7 @@ const CONFIG = {
     },
     {
       id: 2,
-      dayLabel: "יום ב'",
+      dayLabel: 'יום 2',
       icon: '📺',
       badgeName: 'שומר/ת הסוד',
       category: 'עברית של מסכים',
@@ -186,7 +186,7 @@ const CONFIG = {
     },
     {
       id: 3,
-      dayLabel: "יום ג'",
+      dayLabel: 'יום 3',
       icon: '🖍️',
       badgeName: 'צייד/ת המילים',
       category: 'תפוס את המילה האמיתית',
@@ -203,7 +203,7 @@ const CONFIG = {
     },
     {
       id: 4,
-      dayLabel: "יום ד'",
+      dayLabel: 'יום 4',
       icon: '❤️',
       badgeName: 'פותר/ת המשוואות',
       category: 'משוואת תמונות',
@@ -261,7 +261,7 @@ const CONFIG = {
     },
     {
       id: 5,
-      dayLabel: "יום ה'",
+      dayLabel: 'יום 5',
       icon: '🤳',
       badgeName: 'כוכב/ת הרשת',
       category: 'פנטומימה של רשת',
@@ -325,7 +325,7 @@ const CONFIG = {
     },
     {
       id: 6,
-      dayLabel: "יום ו'",
+      dayLabel: 'יום 6',
       icon: '☁️',
       badgeName: 'בלש/ית השפה',
       category: 'בלשי השפה',
@@ -445,7 +445,7 @@ const CONFIG = {
     },
   },
 
-  // --- 8ג. 6 שאלות "בונוס לבית 🏠" (5 נק' כל אחת · 16:00–17:00, ובשישי יום ב' 13:00–14:00) ---
+  // --- 8ג. 6 שאלות "בונוס לבית 🏠" (10 נק' כל אחת · בימי ה', א'–ד' בשעות 16:00–17:00, ובשישי 13:00–14:00) ---
   bonusRiddles: {
     1: {
       id: 1,
@@ -833,7 +833,7 @@ const COOKIE_KEYS = {
 const SITE_SHARE_URL = 'https://esti178-sys.github.io/hebrew-language-week/';
 
 const HEBREW_LETTERS = ["א'", "ב'", "ג'", "ד'"];
-const HEBREW_WEEKDAYS_SHORT = ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", 'שבת'];
+const HEBREW_WEEKDAYS_SHORT = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 const PRAISE_PHRASES = [
   'קליעה למטרה! 🎯',
   'אלופים בעברית! 🏆',
@@ -846,7 +846,7 @@ const state = {
   deviceId: '',
   // מיפוי riddleId -> { points, className, solvedAt }
   solvedMeta: {},
-  // מיפוי riddleId -> { points, className, solvedAt } עבור חידות הבונוס לבית (+5 נק')
+  // מיפוי riddleId -> { points, className, solvedAt } עבור חידות הבונוס לבית (+10 נק')
   solvedBonusMeta: {},
   selectedClass: '',
   // מיפוי className -> { total, solves, byDay: {1..6}, solvesByDay: {1..6} }
@@ -1228,7 +1228,7 @@ function loadStateFromStorage() {
         .forEach((id) => {
           if (!state.solvedBonusMeta[id]) {
             state.solvedBonusMeta[id] = {
-              points: CONFIG.bonusPoints || 5,
+              points: CONFIG.bonusPoints || 10,
               className: '',
               solvedAt: '',
               restoredFromCookie: true,
@@ -1504,7 +1504,7 @@ async function initCloudSync() {
   if (IS_DAY1_PREVIEW) {
     const syncPill = document.getElementById('leaderboard-sync-pill');
     if (syncPill) {
-      syncPill.textContent = "מצב התנסות לבדיקה · יום א'";
+      syncPill.textContent = 'מצב התנסות לבדיקה · יום 1 (חמישי, 17.12)';
       syncPill.classList.remove('is-live');
     }
     return;
@@ -1744,7 +1744,7 @@ function updateMascotSpeech() {
     if (headingEl) headingEl.textContent = `קדימה ${firstName}, כיתה ${state.selectedClass} יוצאת לדרך! 🚀`;
     speechEl.textContent = `חידה אחת מדויקת שווה עד ${
       CONFIG.pointsPerRiddle + CONFIG.firstTryBonus
-    } נקודות לכיתה (+${CONFIG.bonusPoints || 5} נק' בבונוס לבית)!`;
+    } נקודות לכיתה (+${CONFIG.bonusPoints || 10} נק' בבונוס לבית)!`;
   } else if (solved < total) {
     if (headingEl) headingEl.textContent = `כיתה ${state.selectedClass} בדרך לפסגה! ✨`;
     const bonusText = bonusSolved > 0 ? ` וגם ${bonusSolved} חידות בונוס לבית` : '';
@@ -2047,7 +2047,7 @@ function renderRoadmap() {
       cardTitle = riddle.category;
       cardDesc = bonusSolved
         ? 'הושלמו גם חידת היום וגם שאלת הבונוס לבית! לחצו לצפייה מחדש.'
-        : 'החידה נפתרה בהצלחה! אל תשכחו את שאלת הבונוס לבית (+5 נק\').';
+        : `החידה נפתרה בהצלחה! אל תשכחו את שאלת הבונוס לבית (+${CONFIG.bonusPoints} נק').`;
     } else if (today) {
       statusHtml = `<span class="day-card__status day-card__status--today">🔥 פתוח היום!</span>`;
       ptsHtml = `<span class="day-card__pts">עד +${CONFIG.pointsPerRiddle + CONFIG.firstTryBonus} נק'</span>`;
@@ -2302,7 +2302,7 @@ function renderLeaderboard() {
   if (!podiumEl || !listEl) return;
 
   const activeDayId = getCurrentCompetitionDayId();
-  const activeDayLabel = CONFIG.riddles.find((r) => r.id === activeDayId)?.dayLabel || "יום א'";
+  const activeDayLabel = CONFIG.riddles.find((r) => r.id === activeDayId)?.dayLabel || 'יום 1';
   if (todayTabBtn) {
     todayTabBtn.textContent = `ניקוד היום (${activeDayLabel})`;
     todayTabBtn.classList.toggle('is-active', state.leaderboardTab === 'today');
@@ -2373,7 +2373,7 @@ function renderBoardMode() {
   if (!podiumEl || !gridEl) return;
 
   const activeDayId = getCurrentCompetitionDayId();
-  const activeDayLabel = CONFIG.riddles.find((r) => r.id === activeDayId)?.dayLabel || "יום א'";
+  const activeDayLabel = CONFIG.riddles.find((r) => r.id === activeDayId)?.dayLabel || 'יום 1';
 
   if (todayBtn) {
     todayBtn.textContent = `ניקוד היום (${activeDayLabel})`;
@@ -2622,7 +2622,7 @@ function updateBonusStatusText(riddle, win, bonusSolvedEntry) {
   const bonusTab = document.getElementById('modal-tab-bonus');
   const goBonusBtn = document.getElementById('modal-go-bonus-btn');
   const dateLabel = formatShortHebrewDate(CONFIG.dayDates[riddle.id - 1]);
-  const bonusPts = CONFIG.bonusPoints || 5;
+  const bonusPts = CONFIG.bonusPoints || 10;
   const bonusSolved = Boolean(bonusSolvedEntry);
 
   if (bonusTab) {
@@ -2699,7 +2699,7 @@ function renderBonusPanel(riddle) {
   const bonusSolved = Boolean(bonusSolvedEntry);
   const win = getBonusWindowState(riddle.id);
   const dateLabel = formatShortHebrewDate(CONFIG.dayDates[riddle.id - 1]);
-  const bonusPts = CONFIG.bonusPoints || 5;
+  const bonusPts = CONFIG.bonusPoints || 10;
 
   updateBonusStatusText(riddle, win, bonusSolvedEntry);
 
@@ -2859,7 +2859,7 @@ function handleBonusOptionSelect(riddle, bonus, chosenIndex, clickedBtn) {
     });
     clickedBtn.classList.add('option-btn--correct');
 
-    const bonusPts = CONFIG.bonusPoints || 5;
+    const bonusPts = CONFIG.bonusPoints || 10;
     const praise = PRAISE_PHRASES[Math.floor(Math.random() * PRAISE_PHRASES.length)];
 
     if (feedbackEl) {
@@ -2911,7 +2911,7 @@ function handleBonusOptionSelect(riddle, bonus, chosenIndex, clickedBtn) {
     playChime('error');
     if (feedbackEl) {
       feedbackEl.className = 'feedback-box feedback-box--error';
-      feedbackEl.textContent = `כמעט! נסו שוב — שאלת הבונוס שווה +${CONFIG.bonusPoints || 5} נקודות לכיתה ⭐`;
+      feedbackEl.textContent = `כמעט! נסו שוב — שאלת הבונוס שווה +${CONFIG.bonusPoints || 10} נקודות לכיתה ⭐`;
       feedbackEl.hidden = false;
     }
   }
@@ -3198,7 +3198,7 @@ function renderIdiomGameSection() {
 
   if (!unlocked && lockedDesc) {
     const day6Date = formatFullHebrewDate(parseLocalDate(CONFIG.dayDates[5]));
-    lockedDesc.textContent = `המשחק ייפתח אוטומטית ב${day6Date} (יום ו' לאתגר). בינתיים המשיכו לפתור חידות ולצבור נקודות לכיתה!`;
+    lockedDesc.textContent = `המשחק ייפתח אוטומטית ב-${day6Date} (יום 6 לאתגר). בינתיים המשיכו לפתור חידות ולצבור נקודות לכיתה!`;
   }
 
   if (unlocked && !state.matchGame.shuffledMeanings.length) {
@@ -3268,7 +3268,7 @@ function renderInventWordSection() {
 
   if (!unlocked && lockedDesc) {
     const day3Date = formatFullHebrewDate(parseLocalDate(CONFIG.dayDates[2]));
-    lockedDesc.textContent = `האתגר ייפתח אוטומטית ב${day3Date} (יום ג' לאתגר) כדי שתספיקו להמציא מילים מקוריות ולהתחרות בין הכיתות לקראת יום השיא!`;
+    lockedDesc.textContent = `האתגר ייפתח אוטומטית ב-${day3Date} (יום 3 לאתגר) כדי שתספיקו להמציא מילים מקוריות ולהתחרות בין הכיתות לקראת יום השיא!`;
   }
 
   if (!formEl || !successEl) return;
@@ -3748,12 +3748,12 @@ function renderTeacherReportTable() {
 function exportTeacherCsv() {
   const header = [
     'כיתה',
-    "יום א'",
-    "יום ב'",
-    "יום ג'",
-    "יום ד'",
-    "יום ה'",
-    "יום ו'",
+    "יום 1 (ה')",
+    "יום 2 (ו')",
+    "יום 3 (א')",
+    "יום 4 (ב')",
+    "יום 5 (ג')",
+    "יום 6 (ד')",
     'סה"כ נקודות',
     'מספר פתרונות',
     'ממוצע לפתרון',
@@ -3802,7 +3802,7 @@ function exportTeacherCsv() {
 
 async function copyDailySummaryForTeacher() {
   const activeDayId = getCurrentCompetitionDayId();
-  const activeDayLabel = CONFIG.riddles.find((r) => r.id === activeDayId)?.dayLabel || "יום א'";
+  const activeDayLabel = CONFIG.riddles.find((r) => r.id === activeDayId)?.dayLabel || 'יום 1';
   const todayStandings = getSortedClassStandings('today');
   const weeklyStandings = getSortedClassStandings('weekly');
 
