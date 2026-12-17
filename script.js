@@ -55,8 +55,8 @@ const CONFIG = {
   // הדביקו כאן את כתובת ה-Web App מ-Google Apps Script (ראו TEACHER_CLOUD_SETUP.md):
   googleSheetWebhookUrl: '',
 
-  // --- 6. תאריך ושעת יום השיא (לטיימר הספירה לאחור) ---
-  peakDayDateTime: '2026-12-24T08:30:00',
+  // --- 6. תאריך ושעת יום השיא (לטיימר הספירה לאחור · שעון ישראל) ---
+  peakDayDateTime: '2026-12-24T08:30:00+02:00',
 
   // --- 7. תאריכי הפתיחה האוטומטית של 7 הימים (נפתחים ב-08:00 בבוקר שעון ישראל; מדלגים על שבת 19.12) ---
   dayDates: [
@@ -881,6 +881,8 @@ let bonusCountdownInterval = null;
 let toastTimer = null;
 let lastFocusedElement = null;
 let firebaseApi = null;
+let cloudInitPromise = null;
+let latestRemoteScores = null;
 let audioCtx = null;
 let preTeacherSnapshot = null;
 
@@ -939,7 +941,9 @@ function normalizeStudentKey(className, fullName) {
 }
 
 function hasValidStudentName() {
-  return state.certProfile.name.trim().length >= 2;
+  const trimmed = state.certProfile.name.trim();
+  const letters = trimmed.match(/[\u0590-\u05FFa-zA-Z]/g) || [];
+  return trimmed.length >= 2 && letters.length >= 2;
 }
 
 // מצב קישור בדיקה (?preview=day1) — מדמה את יום א' (17.12) בשעה 16:15 להתנסות מלאה (כולל בונוס לבית) בלי לשמור בענן
@@ -1541,26 +1545,35 @@ async function initCloudSync() {
 
       // האזנה חיה לטבלת ניקוד הכיתות ב-Firestore
       const scoresCol = firestore.collection(db, 'classScores');
-      firestore.onSnapshot(scoresCol, (snapshot) => {
-        const fresh = createEmptyScoresMap();
-        snapshot.forEach((docSnap) => {
-          const data = docSnap.data();
-          const cls = docSnap.id;
-          if (!fresh[cls]) {
-            fresh[cls] = createEmptyClassRecord();
+      firestore.onSnapshot(
+        scoresCol,
+        (snapshot) => {
+          const fresh = createEmptyScoresMap();
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            const cls = docSnap.id;
+            if (!fresh[cls]) {
+              fresh[cls] = createEmptyClassRecord();
+            }
+            fresh[cls].total = Number(data.total) || 0;
+            fresh[cls].solves = Number(data.solves) || 0;
+            for (let d = 1; d <= 6; d += 1) {
+              fresh[cls].byDay[d] = Number(data[`day_${d}`]) || 0;
+              fresh[cls].solvesByDay[d] = Number(data[`solves_day_${d}`]) || 0;
+            }
+          });
+          latestRemoteScores = JSON.parse(JSON.stringify(fresh));
+          if (!state.teacherMode) {
+            state.classScores = fresh;
+            renderLeaderboard();
+            renderTeacherReportTable();
+            renderBoardMode();
           }
-          fresh[cls].total = Number(data.total) || 0;
-          fresh[cls].solves = Number(data.solves) || 0;
-          for (let d = 1; d <= 6; d += 1) {
-            fresh[cls].byDay[d] = Number(data[`day_${d}`]) || 0;
-            fresh[cls].solvesByDay[d] = Number(data[`solves_day_${d}`]) || 0;
-          }
-        });
-        state.classScores = fresh;
-        renderLeaderboard();
-        renderTeacherReportTable();
-        renderBoardMode();
-      });
+        },
+        () => {
+          // ניתוק רגעי מ-Firestore — ממשיכים לפעול חלק בלי לשבור את העמוד
+        }
+      );
     } catch {
       // במקרה של הגדרת Firebase חלקית או חוסר אינטרנט נשארים במצב מקומי
     }
@@ -1594,14 +1607,26 @@ function applyRemoteScoresSnapshot(remoteMap) {
       },
     };
   });
-  state.classScores = merged;
-  renderLeaderboard();
-  renderTeacherReportTable();
-  renderBoardMode();
+  latestRemoteScores = JSON.parse(JSON.stringify(merged));
+  if (!state.teacherMode) {
+    state.classScores = merged;
+    renderLeaderboard();
+    renderTeacherReportTable();
+    renderBoardMode();
+  }
 }
 
 async function recordClassPoints({ className, riddleId, points, studentName, isBonus = false }) {
   if (!className || !points) return;
+
+  // אם הרשת איטית ותלמיד/ה פתרו מיד עם פתיחת האתר — ממתינים לטעינת Firebase לפני השליחה!
+  if (!state.teacherMode && !IS_DAY1_PREVIEW && !firebaseApi && cloudInitPromise) {
+    try {
+      await cloudInitPromise;
+    } catch {
+      // ממשיכים לנתיב הגיבוי המקומי
+    }
+  }
 
   // במצב בדיקה למורה או בקישור התנסות (?preview=day1): עדכון מקומי בלבד לתצוגה, לא נשלח לענן!
   if (state.teacherMode || IS_DAY1_PREVIEW || !firebaseApi) {
@@ -1657,17 +1682,22 @@ async function recordClassPoints({ className, riddleId, points, studentName, isB
         { merge: true }
       );
 
-      await addDoc(collection(db, 'dailySubmissions'), {
-        className,
-        riddleId,
-        isBonus: Boolean(isBonus),
-        points,
-        studentName: cleanName,
-        studentKey,
-        deviceId: state.deviceId,
-        dateIso: getIsraelClock().isoDate,
-        createdAt: serverTimestamp(),
-      });
+      // תיעוד פתרון בודד — בלוק נפרד כך שתקלה זמנית בתיעוד לא תשפיע על הניקוד שכבר נרשם
+      try {
+        await addDoc(collection(db, 'dailySubmissions'), {
+          className,
+          riddleId,
+          isBonus: Boolean(isBonus),
+          points,
+          studentName: cleanName,
+          studentKey,
+          deviceId: state.deviceId,
+          dateIso: getIsraelClock().isoDate,
+          createdAt: serverTimestamp(),
+        });
+      } catch {
+        // הניקוד כבר נזקף ב-classScores
+      }
     } catch {
       // במקרה של ניתוק רגעי מהאינטרנט — שומרים מקומית כגיבוי
       const entry = ensureClassEntry(className);
@@ -2818,6 +2848,7 @@ function startBonusWindowTicker(riddle) {
 }
 
 function handleBonusOptionSelect(riddle, bonus, chosenIndex, clickedBtn) {
+  if (state.solvedBonusMeta[riddle.id]) return;
   const optionsEl = document.getElementById('bonus-options');
   const feedbackEl = document.getElementById('bonus-feedback');
   const dykEl = document.getElementById('bonus-dyk');
@@ -2975,6 +3006,7 @@ function updateWhatsappShareButton(riddle, earnedPoints, className) {
 }
 
 function handleOptionSelect(riddle, chosenIndex, clickedBtn) {
+  if (state.solvedMeta[riddle.id]) return;
   const optionsEl = document.getElementById('modal-options');
   const feedbackEl = document.getElementById('modal-feedback');
   const dykEl = document.getElementById('modal-dyk');
@@ -3249,7 +3281,7 @@ function renderScheduleList() {
 
 // --- אתגר יום ג' (20.12): ממציאים מילה חדשה לבית ספר הראל ---
 
-function renderInventWordSection() {
+function renderInventWordSection({ clearInputs = false } = {}) {
   // האתגר נפתח ביום השלישי (אינדקס 2 = 20.12) כדי שהכיתות יספיקו לעבוד עליו לפני יום השיא
   const unlocked = isDayUnlocked(2);
   const lockedPanel = document.getElementById('invent-locked-panel');
@@ -3290,9 +3322,11 @@ function renderInventWordSection() {
   } else {
     formEl.hidden = false;
     successEl.hidden = true;
-    if (wordInput) wordInput.value = '';
-    if (meaningInput) meaningInput.value = '';
-    if (exampleInput) exampleInput.value = '';
+    if (clearInputs) {
+      if (wordInput) wordInput.value = '';
+      if (meaningInput) meaningInput.value = '';
+      if (exampleInput) exampleInput.value = '';
+    }
   }
 }
 
@@ -3305,6 +3339,18 @@ async function handleInventWordSubmit(event) {
   const exampleInput = document.getElementById('invent-example-input');
   const submitBtn = document.getElementById('invent-submit-btn');
 
+  // מחייבים שם מלא וכיתה כדי שהמורה תדע איזו כיתה זכתה בתחרות המילים! (במצב מורה לא נדרש)
+  if (!state.teacherMode && (!state.selectedClass || !hasValidStudentName())) {
+    const heroName = document.getElementById('hero-student-name');
+    const setupFields = document.getElementById('student-setup-fields');
+    if (setupFields) setupFields.hidden = false;
+    const picker = document.getElementById('class-picker-card') || heroName;
+    if (picker) picker.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (!hasValidStudentName() && heroName) heroName.focus();
+    showToast('רגע לפני שליחת המילה — בחרו כיתה והקלידו שם למעלה כדי שנדע איזו כיתה המציאה אותה! 🏫');
+    return;
+  }
+
   const word = (wordInput?.value || '').trim();
   const meaning = (meaningInput?.value || '').trim();
   const example = (exampleInput?.value || '').trim();
@@ -3314,13 +3360,21 @@ async function handleInventWordSubmit(event) {
     showToast('אנא הקלידו מילה חדשה בת לפחות 2 אותיות.');
     return;
   }
-  if (meaning.length < 3) {
+  if (meaning.length < 5) {
     if (meaningInput) meaningInput.focus();
-    showToast('אנא כתבו בקצרה מה פירוש המילה שהמצאתם.');
+    showToast('אנא כתבו בקצרה מה פירוש המילה שהמצאתם (לפחות 5 תווים).');
     return;
   }
 
   if (submitBtn) submitBtn.disabled = true;
+
+  if (!state.teacherMode && !IS_DAY1_PREVIEW && !firebaseApi && cloudInitPromise) {
+    try {
+      await cloudInitPromise;
+    } catch {
+      // ממשיכים לנתיב הגיבוי המקומי
+    }
+  }
 
   const entry = {
     word,
@@ -3331,7 +3385,7 @@ async function handleInventWordSubmit(event) {
     submittedAt: new Date().toISOString(),
   };
 
-  if (firebaseApi && !state.teacherMode) {
+  if (firebaseApi && !state.teacherMode && !IS_DAY1_PREVIEW) {
     try {
       const { db, collection, addDoc, serverTimestamp } = firebaseApi;
       await addDoc(collection(db, 'inventedWords'), {
@@ -3349,7 +3403,7 @@ async function handleInventWordSubmit(event) {
   }
 
   // שליחה אוטומטית גם לטבלת Google Sheets (לצפייה נוחה ולשליחת מייל מרוכז למורה!)
-  if (hasSheetsConfigured() && !state.teacherMode) {
+  if (hasSheetsConfigured() && !state.teacherMode && !IS_DAY1_PREVIEW) {
     try {
       await fetch(CONFIG.googleSheetWebhookUrl, {
         method: 'POST',
@@ -3357,7 +3411,7 @@ async function handleInventWordSubmit(event) {
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           type: 'inventedWord',
-          dateIso: new Date().toISOString().slice(0, 10),
+          dateIso: getIsraelClock().isoDate,
           timeStr: new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
           className: entry.className,
           studentName: entry.studentName,
@@ -3378,8 +3432,8 @@ async function handleInventWordSubmit(event) {
   playChime('success');
   launchConfetti();
   showToast(
-    state.teacherMode
-      ? 'תצוגת בדיקה: המילה התקבלה (לא נשלחה לענן במצב מורה) ✨'
+    state.teacherMode || IS_DAY1_PREVIEW
+      ? 'תצוגת בדיקה: המילה התקבלה (לא נשלחה לענן במצב בדיקה) ✨'
       : `נהדר! המילה "${entry.word}" נשלחה לצוות השפה העברית של בית ספר הראל ✨`
   );
 
@@ -3646,9 +3700,25 @@ async function downloadCertificatePng() {
   const rankTextWidth = ctx.measureText(copy.rank).width;
   const pillW = rankTextWidth + 72;
   const pillH = 54;
+  const pillX = width / 2 - pillW / 2;
+  const pillY = badgeY - pillH / 2;
+  const pillR = 27;
   ctx.fillStyle = '#fef5d4';
   ctx.beginPath();
-  ctx.roundRect(width / 2 - pillW / 2, badgeY - pillH / 2, pillW, pillH, 27);
+  if (typeof ctx.roundRect === 'function') {
+    ctx.roundRect(pillX, pillY, pillW, pillH, pillR);
+  } else {
+    ctx.moveTo(pillX + pillR, pillY);
+    ctx.lineTo(pillX + pillW - pillR, pillY);
+    ctx.quadraticCurveTo(pillX + pillW, pillY, pillX + pillW, pillY + pillR);
+    ctx.lineTo(pillX + pillW, pillY + pillH - pillR);
+    ctx.quadraticCurveTo(pillX + pillW, pillY + pillH, pillX + pillW - pillR, pillY + pillH);
+    ctx.lineTo(pillX + pillR, pillY + pillH);
+    ctx.quadraticCurveTo(pillX, pillY + pillH, pillX, pillY + pillH - pillR);
+    ctx.lineTo(pillX, pillY + pillR);
+    ctx.quadraticCurveTo(pillX, pillY, pillX + pillR, pillY);
+    ctx.closePath();
+  }
   ctx.fill();
   ctx.strokeStyle = '#eab308';
   ctx.lineWidth = 2;
@@ -4040,7 +4110,9 @@ function setTeacherMode(enabled) {
       state.solvedMeta = preTeacherSnapshot.solvedMeta;
       state.solvedBonusMeta = preTeacherSnapshot.solvedBonusMeta || {};
       state.selectedClass = preTeacherSnapshot.selectedClass;
-      state.classScores = preTeacherSnapshot.classScores;
+      state.classScores = latestRemoteScores
+        ? JSON.parse(JSON.stringify(latestRemoteScores))
+        : preTeacherSnapshot.classScores;
       state.certProfile = preTeacherSnapshot.certProfile;
       state.inventedWord = preTeacherSnapshot.inventedWord;
       preTeacherSnapshot = null;
@@ -4150,7 +4222,7 @@ function resetProgressForTesting() {
   renderBadgesShelf();
   renderLeaderboard();
   renderTeacherReportTable();
-  renderInventWordSection();
+  renderInventWordSection({ clearInputs: true });
   resetIdiomMatchGame();
   updateMascotSpeech();
   updateCertificatePreview();
@@ -4489,15 +4561,25 @@ function initApp() {
   renderLeaderboard();
   renderPeakDaySection();
   updateMascotSpeech();
-  initCloudSync();
+  cloudInitPromise = initCloudSync();
 
-  // רענון אוטומטי מדי דקה כדי שפתיחות 08:00 וחלונות הבונוס (16:00–17:00 / שישי 13:00–14:00) יתעדכנו ללא רענון דף
+  const getScheduleSignature = () => {
+    const daysSig = CONFIG.dayDates.map((_, idx) => (isDayUnlocked(idx) ? '1' : '0')).join('');
+    const bonusSig = CONFIG.riddles.map((r) => getBonusWindowState(r.id).status).join(',');
+    return `${daysSig}|${bonusSig}`;
+  };
+  let lastScheduleSig = getScheduleSignature();
+
+  // רענון אוטומטי רק ברגע שמצב פתיחה משתנה באמת (08:00 / 13:00 / 14:00 / 16:00 / 17:00)
   setInterval(() => {
-    if (!state.teacherMode) {
+    if (state.teacherMode) return;
+    const nextSig = getScheduleSignature();
+    if (nextSig !== lastScheduleSig) {
+      lastScheduleSig = nextSig;
       renderRoadmap();
       renderPeakDaySection();
     }
-  }, 60000);
+  }, 30000);
 }
 
 document.addEventListener('DOMContentLoaded', initApp);
