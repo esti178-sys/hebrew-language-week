@@ -3306,7 +3306,6 @@ function renderPeakDaySection() {
   }
 
   renderScheduleList();
-  renderInventWordSection();
   updateCertificatePreview();
 }
 
@@ -3328,167 +3327,6 @@ function renderScheduleList() {
     `;
     listEl.appendChild(li);
   });
-}
-
-// --- אתגר יום ג' (20.12): ממציאים מילה חדשה לבית ספר הראל ---
-
-function renderInventWordSection({ clearInputs = false } = {}) {
-  // האתגר נפתח ביום השלישי (אינדקס 2 = 20.12) כדי שהכיתות יספיקו לעבוד עליו לפני יום השיא
-  const unlocked = isDayUnlocked(2);
-  const lockedPanel = document.getElementById('invent-locked-panel');
-  const lockedDesc = document.getElementById('invent-locked-desc');
-  const wordPanel = document.getElementById('invent-word-panel');
-  const formEl = document.getElementById('invent-word-form');
-  const successEl = document.getElementById('invent-word-success');
-  const titleEl = document.getElementById('invent-success-title');
-  const previewEl = document.getElementById('invent-success-preview');
-  const wordInput = document.getElementById('invent-word-input');
-  const meaningInput = document.getElementById('invent-meaning-input');
-  const exampleInput = document.getElementById('invent-example-input');
-
-  if (lockedPanel) lockedPanel.hidden = unlocked;
-  if (wordPanel) wordPanel.hidden = !unlocked;
-
-  if (!unlocked && lockedDesc) {
-    const day3Date = formatFullHebrewDate(parseLocalDate(CONFIG.dayDates[2]));
-    lockedDesc.textContent = `האתגר ייפתח אוטומטית ב-${day3Date} (יום 3 לאתגר) כדי שתספיקו להמציא מילים מקוריות ולהתחרות בין הכיתות לקראת יום השיא!`;
-  }
-
-  if (!formEl || !successEl) return;
-
-  if (state.inventedWord) {
-    formEl.hidden = true;
-    successEl.hidden = false;
-    if (titleEl) {
-      titleEl.textContent = state.teacherMode
-        ? 'תצוגת בדיקה — המילה התקבלה בהצלחה (במצב בדיקה למורה לא נשמר בענן) 🏆'
-        : 'המילה שלך נשלחה בהצלחה לצוות השפה העברית של בית ספר הראל! 🏆';
-    }
-    if (previewEl) {
-      const exampleText = state.inventedWord.example
-        ? ` · דוגמה: "${state.inventedWord.example}"`
-        : '';
-      previewEl.textContent = `"${state.inventedWord.word}" — ${state.inventedWord.meaning}${exampleText}`;
-    }
-  } else {
-    formEl.hidden = false;
-    successEl.hidden = true;
-    if (clearInputs) {
-      if (wordInput) wordInput.value = '';
-      if (meaningInput) meaningInput.value = '';
-      if (exampleInput) exampleInput.value = '';
-    }
-  }
-}
-
-async function handleInventWordSubmit(event) {
-  event.preventDefault();
-  if (state.inventedWord) return;
-
-  const wordInput = document.getElementById('invent-word-input');
-  const meaningInput = document.getElementById('invent-meaning-input');
-  const exampleInput = document.getElementById('invent-example-input');
-  const submitBtn = document.getElementById('invent-submit-btn');
-
-  // מחייבים שם מלא וכיתה כדי שהמורה תדע איזו כיתה זכתה בתחרות המילים! (במצב מורה לא נדרש)
-  if (!state.teacherMode && (!state.selectedClass || !hasValidStudentName())) {
-    const heroName = document.getElementById('hero-student-name');
-    const setupFields = document.getElementById('student-setup-fields');
-    if (setupFields) setupFields.hidden = false;
-    const picker = document.getElementById('class-picker-card') || heroName;
-    if (picker) picker.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    if (!hasValidStudentName() && heroName) heroName.focus();
-    showToast('רגע לפני שליחת המילה — בחרו כיתה והקלידו שם למעלה כדי שנדע איזו כיתה המציאה אותה! 🏫');
-    return;
-  }
-
-  const word = (wordInput?.value || '').trim();
-  const meaning = (meaningInput?.value || '').trim();
-  const example = (exampleInput?.value || '').trim();
-
-  if (word.length < 2) {
-    if (wordInput) wordInput.focus();
-    showToast('אנא הקלידו מילה חדשה בת לפחות 2 אותיות.');
-    return;
-  }
-  if (meaning.length < 5) {
-    if (meaningInput) meaningInput.focus();
-    showToast('אנא כתבו בקצרה מה פירוש המילה שהמצאתם (לפחות 5 תווים).');
-    return;
-  }
-
-  if (submitBtn) submitBtn.disabled = true;
-
-  if (!state.teacherMode && !IS_DAY1_PREVIEW && !firebaseApi && cloudInitPromise) {
-    try {
-      await cloudInitPromise;
-    } catch {
-      // ממשיכים לנתיב הגיבוי המקומי
-    }
-  }
-
-  const entry = {
-    word,
-    meaning,
-    example,
-    studentName: state.certProfile.name.trim() || 'תלמיד/ה',
-    className: state.selectedClass || state.certProfile.className.trim() || '',
-    submittedAt: new Date().toISOString(),
-  };
-
-  if (firebaseApi && !state.teacherMode && !IS_DAY1_PREVIEW) {
-    try {
-      const { db, collection, addDoc, serverTimestamp } = firebaseApi;
-      await addDoc(collection(db, 'inventedWords'), {
-        word: entry.word,
-        meaning: entry.meaning,
-        example: entry.example,
-        studentName: entry.studentName,
-        className: entry.className,
-        deviceId: state.deviceId,
-        createdAt: serverTimestamp(),
-      });
-    } catch {
-      // במקרה של ניתוק רגעי או חוקי אבטחה שטרם עודכנו — שומרים מקומית כדי לא לאבד את ההמצאה
-    }
-  }
-
-  // שליחה אוטומטית גם לטבלת Google Sheets (לצפייה נוחה ולשליחת מייל מרוכז למורה!)
-  if (hasSheetsConfigured() && !state.teacherMode && !IS_DAY1_PREVIEW) {
-    try {
-      await fetch(CONFIG.googleSheetWebhookUrl, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          type: 'inventedWord',
-          dateIso: getIsraelClock().isoDate,
-          timeStr: new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
-          className: entry.className,
-          studentName: entry.studentName,
-          word: entry.word,
-          meaning: entry.meaning,
-          example: entry.example,
-          deviceId: state.deviceId,
-        }),
-      });
-    } catch {
-      // התעלמות שקטה במקרה של ניתוק רגעי
-    }
-  }
-
-  state.inventedWord = entry;
-  saveLocalState();
-  renderInventWordSection();
-  playChime('success');
-  launchConfetti();
-  showToast(
-    state.teacherMode || IS_DAY1_PREVIEW
-      ? 'תצוגת בדיקה: המילה התקבלה (לא נשלחה לענן במצב בדיקה) ✨'
-      : `נהדר! המילה "${entry.word}" נשלחה לצוות השפה העברית של בית ספר הראל ✨`
-  );
-
-  if (submitBtn) submitBtn.disabled = false;
 }
 
 // --- מחולל תעודת אלוף/ת העברית (תצוגה חיה + PDF + PNG) ---
@@ -4292,7 +4130,6 @@ function resetProgressForTesting() {
   renderBadgesShelf();
   renderLeaderboard();
   renderTeacherReportTable();
-  renderInventWordSection({ clearInputs: true });
   resetIdiomMatchGame();
   updateMascotSpeech();
   updateCertificatePreview();
@@ -4460,12 +4297,9 @@ function bindEvents() {
     });
   });
 
-  // משחק שידוך ניבים + אתגר המצאת מילה חדשה
+  // משחק שידוך ניבים
   const matchResetBtn = document.getElementById('match-reset-btn');
   if (matchResetBtn) matchResetBtn.addEventListener('click', resetIdiomMatchGame);
-
-  const inventWordForm = document.getElementById('invent-word-form');
-  if (inventWordForm) inventWordForm.addEventListener('submit', handleInventWordSubmit);
 
   // טופס תעודה
   const nameInput = document.getElementById('student-name-input');
