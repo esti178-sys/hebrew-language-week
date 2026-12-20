@@ -956,10 +956,17 @@ function hasValidStudentName() {
   return trimmed.length >= 2 && letters.length >= 2;
 }
 
-// מצב קישור בדיקה (?preview=day1) — מדמה את יום א' (17.12) בשעה 16:15 להתנסות מלאה (כולל בונוס לבית) בלי לשמור בענן
-const PREVIEW_MODE = new URLSearchParams(window.location.search).get('preview') || '';
+// מצב קישור בדיקה (?preview=day1) ומצב מסך הקרנה ישיר למסדרון (?board=1)
+const URL_PARAMS = new URLSearchParams(window.location.search);
+const PREVIEW_MODE = URL_PARAMS.get('preview') || '';
 const IS_DAY1_PREVIEW = PREVIEW_MODE === 'day1';
+const IS_DIRECT_BOARD =
+  URL_PARAMS.get('board') === '1' ||
+  URL_PARAMS.get('board') === 'true' ||
+  URL_PARAMS.get('mode') === 'board';
+const BOARD_PINNED_TAB = URL_PARAMS.get('tab') || '';
 const PREVIEW_START_MS = Date.now();
+let boardAutoRotateInterval = null;
 
 // --- עזרי תאריכים ושעון ישראל (Asia/Jerusalem) ---
 
@@ -2480,15 +2487,31 @@ function renderBoardMode() {
 function openBoardMode() {
   const overlay = document.getElementById('board-mode-overlay');
   if (!overlay) return;
-  state.boardTab = state.leaderboardTab;
+  if (IS_DIRECT_BOARD) {
+    state.boardTab = BOARD_PINNED_TAB === 'weekly' ? 'weekly' : 'today';
+  } else {
+    state.boardTab = state.leaderboardTab;
+  }
   overlay.hidden = false;
   document.body.style.overflow = 'hidden';
   renderBoardMode();
+
   const closeBtn = document.getElementById('board-close-btn');
-  if (closeBtn) closeBtn.focus();
+  if (closeBtn) {
+    closeBtn.hidden = IS_DIRECT_BOARD;
+    if (!IS_DIRECT_BOARD) closeBtn.focus();
+  }
+
+  if (IS_DIRECT_BOARD && !BOARD_PINNED_TAB && !boardAutoRotateInterval) {
+    boardAutoRotateInterval = setInterval(() => {
+      state.boardTab = state.boardTab === 'today' ? 'weekly' : 'today';
+      renderBoardMode();
+    }, 15000);
+  }
 }
 
 function closeBoardMode() {
+  if (IS_DIRECT_BOARD) return;
   const overlay = document.getElementById('board-mode-overlay');
   if (!overlay || overlay.hidden) return;
   overlay.hidden = true;
@@ -4609,6 +4632,10 @@ function initApp() {
   renderPeakDaySection();
   updateMascotSpeech();
   cloudInitPromise = initCloudSync();
+
+  if (IS_DIRECT_BOARD) {
+    openBoardMode();
+  }
 
   const getScheduleSignature = () => {
     const daysSig = CONFIG.dayDates.map((_, idx) => (isDayUnlocked(idx) ? '1' : '0')).join('');
