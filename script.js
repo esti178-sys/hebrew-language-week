@@ -33,6 +33,15 @@ const CONFIG = {
     "ח'1", "ח'2", "ח'3", "ח'4",
   ],
 
+  // --- 2ב. מספר התלמידים בכל כיתה (לצורך דירוג הוגן לפי ממוצע נקודות לתלמיד) ---
+  defaultClassSize: 24,
+  classSizes: {
+    "ה'1": 24, "ה'2": 24, "ה'3": 24, "ה'4": 23, "ה'5": 24,
+    "ו'1": 25, "ו'2": 24, "ו'3": 24, "ו'4": 26, "ו'5": 30,
+    "ז'1": 25, "ז'2": 24, "ז'3": 24, "ז'4": 23, "ז'5": 21, "ז'6": 21,
+    "ח'1": 23, "ח'2": 27, "ח'3": 15, "ח'4": 22,
+  },
+
   // --- 3. ניקוד אוטומטי, שעת פתיחה יומית וקוד כניסה למצב מורה ---
   pointsPerRiddle: 10, // נקודות בסיס לפתרון חידת הבוקר
   firstTryBonus: 2, // בונוס נוסף לפתרון בניסיון ראשון
@@ -2303,7 +2312,17 @@ function renderWordOfTheDay() {
   }
 }
 
-// --- 🏆 לוח תחרות הניקוד בין הכיתות ---
+// --- 🏆 לוח תחרות הניקוד בין הכיתות (דירוג הוגן לפי ממוצע נקודות לתלמיד בכיתה) ---
+
+function getClassSize(cls) {
+  return Math.max(1, Number(CONFIG.classSizes?.[cls]) || Number(CONFIG.defaultClassSize) || 24);
+}
+
+function formatAverageScore(avg) {
+  const num = Number(avg) || 0;
+  if (num <= 0) return '0';
+  return num.toFixed(1);
+}
 
 function formatSolvesCount(count) {
   const num = Number(count) || 0;
@@ -2317,12 +2336,20 @@ function getSortedClassStandings(mode, gradeFilter = 'all') {
     .filter((cls) => gradeFilter === 'all' || cls.startsWith(gradeFilter))
     .map((cls) => {
       const entry = state.classScores[cls] || createEmptyClassRecord();
-      const score = mode === 'today' ? Number(entry.byDay?.[activeDayId]) || 0 : Number(entry.total) || 0;
+      const rawScore = mode === 'today' ? Number(entry.byDay?.[activeDayId]) || 0 : Number(entry.total) || 0;
       const solves =
         mode === 'today' ? Number(entry.solvesByDay?.[activeDayId]) || 0 : Number(entry.solves) || 0;
-      return { className: cls, score, solves };
+      const classSize = getClassSize(cls);
+      const avgScore = rawScore / classSize;
+      return { className: cls, score: avgScore, avgScore, rawScore, solves, classSize };
     })
-    .sort((a, b) => b.score - a.score || b.solves - a.solves || a.className.localeCompare(b.className, 'he'));
+    .sort(
+      (a, b) =>
+        b.avgScore - a.avgScore ||
+        b.rawScore - a.rawScore ||
+        b.solves - a.solves ||
+        a.className.localeCompare(b.className, 'he')
+    );
 }
 
 function renderLeaderboard() {
@@ -2349,7 +2376,7 @@ function renderLeaderboard() {
   });
 
   const standings = getSortedClassStandings(state.leaderboardTab, state.leaderboardGradeFilter);
-  const maxScore = Math.max(10, standings[0]?.score || 0);
+  const maxAvg = Math.max(1, standings[0]?.avgScore || 0);
   const medals = ['🥇', '🥈', '🥉'];
 
   // פודיום 3 הראשונים
@@ -2361,8 +2388,8 @@ function renderLeaderboard() {
     card.innerHTML = `
       <div class="podium-card__medal" aria-hidden="true">${medals[idx]}</div>
       <div class="podium-card__class">כיתה ${item.className}</div>
-      <div class="podium-card__pts">${item.score} נקודות</div>
-      <div class="podium-card__solves">${formatSolvesCount(item.solves)}</div>
+      <div class="podium-card__pts">${formatAverageScore(item.avgScore)} נק' לתלמיד</div>
+      <div class="podium-card__solves">${formatSolvesCount(item.solves)} · ${item.rawScore} נק' סה"כ</div>
       ${isMine ? '<span class="podium-card__mine">הכיתה שלך!</span>' : ''}
     `;
     podiumEl.appendChild(card);
@@ -2372,7 +2399,7 @@ function renderLeaderboard() {
   listEl.innerHTML = '';
   standings.forEach((item, idx) => {
     const isMine = item.className === state.selectedClass;
-    const widthPct = item.score > 0 ? Math.max(8, Math.round((item.score / maxScore) * 100)) : 0;
+    const widthPct = item.avgScore > 0 ? Math.max(8, Math.round((item.avgScore / maxAvg) * 100)) : 0;
 
     const row = document.createElement('div');
     row.className = `rank-row${isMine ? ' is-my-class' : ''}`;
@@ -2383,7 +2410,7 @@ function renderLeaderboard() {
         <div class="rank-row__fill" style="width: ${widthPct}%"></div>
       </div>
       <div class="rank-row__meta">
-        <span class="rank-row__pts">${item.score} נק'</span>
+        <span class="rank-row__pts">${formatAverageScore(item.avgScore)} ממוצע</span>
         <span class="rank-row__solves">${formatSolvesCount(item.solves)}</span>
       </div>
     `;
@@ -2415,7 +2442,7 @@ function renderBoardMode() {
   }
 
   const standings = getSortedClassStandings(state.boardTab, 'all');
-  const maxScore = Math.max(10, standings[0]?.score || 0);
+  const maxAvg = Math.max(1, standings[0]?.avgScore || 0);
   const medals = ['🥇', '🥈', '🥉'];
 
   podiumEl.innerHTML = '';
@@ -2425,26 +2452,26 @@ function renderBoardMode() {
     card.innerHTML = `
       <div class="board-podium__medal" aria-hidden="true">${medals[idx]}</div>
       <div class="board-podium__class">כיתה ${item.className}</div>
-      <div class="board-podium__pts">${item.score} נקודות</div>
-      <div class="board-podium__solves">${formatSolvesCount(item.solves)}</div>
+      <div class="board-podium__pts">${formatAverageScore(item.avgScore)} נק' לתלמיד</div>
+      <div class="board-podium__solves">${formatSolvesCount(item.solves)} · ${item.rawScore} נק' סה"כ</div>
     `;
     podiumEl.appendChild(card);
   });
 
   gridEl.innerHTML = '';
   standings.forEach((item, idx) => {
-    const widthPct = item.score > 0 ? Math.max(8, Math.round((item.score / maxScore) * 100)) : 0;
+    const widthPct = item.avgScore > 0 ? Math.max(8, Math.round((item.avgScore / maxAvg) * 100)) : 0;
     const row = document.createElement('div');
     row.className = 'board-row';
     row.innerHTML = `
       <div class="board-row__top">
         <span class="board-row__name">#${idx + 1} · כיתה ${item.className}</span>
-        <span class="board-row__pts">${item.score} נק'</span>
+        <span class="board-row__pts">${formatAverageScore(item.avgScore)} ממוצע</span>
       </div>
       <div class="board-row__bar" aria-hidden="true">
         <div class="board-row__fill" style="width: ${widthPct}%"></div>
       </div>
-      <div class="board-row__sub">${formatSolvesCount(item.solves)}</div>
+      <div class="board-row__sub">${formatSolvesCount(item.solves)} · ${item.rawScore} נק' סה"כ</div>
     `;
     gridEl.appendChild(row);
   });
@@ -3789,28 +3816,36 @@ function renderTeacherReportTable() {
   tbody.innerHTML = '';
 
   const rows = CONFIG.classes
-    .map((cls) => ({
-      cls,
-      data: state.classScores[cls] || createEmptyClassRecord(),
-    }))
-    .sort((a, b) => b.data.total - a.data.total || b.data.solves - a.data.solves || a.cls.localeCompare(b.cls, 'he'));
+    .map((cls) => {
+      const data = state.classScores[cls] || createEmptyClassRecord();
+      const total = Number(data.total) || 0;
+      const solves = Number(data.solves) || 0;
+      const classSize = getClassSize(cls);
+      const avgPerStudent = total / classSize;
+      return { cls, data, total, solves, classSize, avgPerStudent };
+    })
+    .sort(
+      (a, b) =>
+        b.avgPerStudent - a.avgPerStudent ||
+        b.total - a.total ||
+        b.solves - a.solves ||
+        a.cls.localeCompare(b.cls, 'he')
+    );
 
-  rows.forEach(({ cls, data }) => {
-    const solves = Number(data.solves) || 0;
-    const total = Number(data.total) || 0;
-    const avg = solves > 0 ? (total / solves).toFixed(1) : '0';
+  rows.forEach(({ cls, data, total, solves, classSize, avgPerStudent }) => {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td>כיתה ${cls}</td>
+      <td>${classSize}</td>
       <td>${data.byDay[1] || 0}</td>
       <td>${data.byDay[2] || 0}</td>
       <td>${data.byDay[3] || 0}</td>
       <td>${data.byDay[4] || 0}</td>
       <td>${data.byDay[5] || 0}</td>
       <td>${data.byDay[6] || 0}</td>
-      <td class="teacher-table__total">${total}</td>
+      <td>${total}</td>
       <td>${solves}</td>
-      <td>${avg}</td>
+      <td class="teacher-table__total">${formatAverageScore(avgPerStudent)}</td>
     `;
     tbody.appendChild(tr);
   });
@@ -3819,6 +3854,7 @@ function renderTeacherReportTable() {
 function exportTeacherCsv() {
   const header = [
     'כיתה',
+    'תלמידים',
     "יום 1 (ה')",
     "יום 2 (ו')",
     "יום 3 (א')",
@@ -3827,24 +3863,32 @@ function exportTeacherCsv() {
     "יום 6 (ד')",
     'סה"כ נקודות',
     'מספר פתרונות',
-    'ממוצע לפתרון',
+    'ממוצע לתלמיד',
   ];
   const lines = [header.join(',')];
 
   const rows = CONFIG.classes
-    .map((cls) => ({
-      cls,
-      data: state.classScores[cls] || createEmptyClassRecord(),
-    }))
-    .sort((a, b) => b.data.total - a.data.total || b.data.solves - a.data.solves);
+    .map((cls) => {
+      const data = state.classScores[cls] || createEmptyClassRecord();
+      const total = Number(data.total) || 0;
+      const solves = Number(data.solves) || 0;
+      const classSize = getClassSize(cls);
+      const avgPerStudent = total / classSize;
+      return { cls, data, total, solves, classSize, avgPerStudent };
+    })
+    .sort(
+      (a, b) =>
+        b.avgPerStudent - a.avgPerStudent ||
+        b.total - a.total ||
+        b.solves - a.solves ||
+        a.cls.localeCompare(b.cls, 'he')
+    );
 
-  rows.forEach(({ cls, data }) => {
-    const solves = Number(data.solves) || 0;
-    const total = Number(data.total) || 0;
-    const avg = solves > 0 ? (total / solves).toFixed(1) : '0';
+  rows.forEach(({ cls, data, total, solves, classSize, avgPerStudent }) => {
     lines.push(
       [
         `"כיתה ${cls}"`,
+        classSize,
         data.byDay[1] || 0,
         data.byDay[2] || 0,
         data.byDay[3] || 0,
@@ -3853,7 +3897,7 @@ function exportTeacherCsv() {
         data.byDay[6] || 0,
         total,
         solves,
-        avg,
+        formatAverageScore(avgPerStudent),
       ].join(',')
     );
   });
@@ -3878,16 +3922,18 @@ async function copyDailySummaryForTeacher() {
   const weeklyStandings = getSortedClassStandings('weekly');
 
   const lines = [
-    `🏆 סיכום ניקוד שבוע השפה העברית (${activeDayLabel} · ${new Date().toLocaleDateString('he-IL')})`,
+    `🏆 סיכום ניקוד שבוע השפה העברית — דירוג לפי ממוצע לתלמיד (${activeDayLabel} · ${new Date().toLocaleDateString('he-IL')})`,
     '',
     `📌 מובילות היום (${activeDayLabel}):`,
     ...todayStandings.map(
-      (s, i) => `${i + 1}. כיתה ${s.className} — ${s.score} נקודות (${formatSolvesCount(s.solves)})`
+      (s, i) =>
+        `${i + 1}. כיתה ${s.className} — ממוצע ${formatAverageScore(s.avgScore)} נק' לתלמיד (${s.rawScore} נק', ${formatSolvesCount(s.solves)})`
     ),
     '',
     '🌟 טבלה מצטברת לשבוע:',
     ...weeklyStandings.map(
-      (s, i) => `${i + 1}. כיתה ${s.className} — ${s.score} נקודות (${formatSolvesCount(s.solves)})`
+      (s, i) =>
+        `${i + 1}. כיתה ${s.className} — ממוצע ${formatAverageScore(s.avgScore)} נק' לתלמיד (${s.rawScore} נק', ${formatSolvesCount(s.solves)})`
     ),
   ];
 
