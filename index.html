@@ -6,7 +6,7 @@
   <title>שבוע השפה העברית | בית ספר הראל לוד (כיתות ה'–ח')</title>
   <meta
     name="description"
-    content="6 ימים של דקה של עברית, חידות יומיות, שאלות בונוס לבית ותחרות ניקוד חיה בין 13 הכיתות — בית ספר הראל לוד."
+    content="7 ימים של דקה של עברית, חידות יומיות, שאלות בונוס לבית, תחרות ניקוד חיה בין 13 הכיתות ומחולל תעודה אישית — בית ספר הראל לוד."
   />
 
   <!-- תצוגה מקדימה עשירה לשיתוף בוואטסאפ וברשתות (Open Graph) -->
@@ -17,7 +17,7 @@
   <meta property="og:title" content="שבוע השפה העברית | בית ספר הראל לוד 🏆" />
   <meta
     property="og:description"
-    content='6 ימים של "דקה של עברית", חידות יומיות ואליפות 13 הכיתות! בחרו כיתה, הכניסו שם והתחילו לצבור נקודות.'
+    content='7 ימים של "דקה של עברית", חידות יומיות ואליפות 13 הכיתות! בחרו כיתה, הכניסו שם והתחילו לצבור נקודות.'
   />
   <meta property="og:image" content="https://esti178-sys.github.io/hebrew-language-week/og-preview.png" />
   <meta property="og:image:type" content="image/png" />
@@ -27,7 +27,7 @@
   <meta name="twitter:title" content="שבוע השפה העברית | בית ספר הראל לוד 🏆" />
   <meta
     name="twitter:description"
-    content='6 ימים של "דקה של עברית", חידות יומיות ואליפות 13 הכיתות — בחרו כיתה וצברו נקודות!'
+    content='7 ימים של "דקה של עברית", חידות יומיות ואליפות 13 הכיתות — בחרו כיתה וצברו נקודות!'
   />
   <meta name="twitter:image" content="https://esti178-sys.github.io/hebrew-language-week/og-preview.png" />
 
@@ -45,7 +45,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="style.css?v=20261221a" />
+  <link rel="stylesheet" href="style.css?v=20261221b" />
 </head>
 <body>
   <!-- קנבס קונפטי לחגיגת פתרון נכון -->
@@ -64,7 +64,7 @@
     <div class="container teacher-banner__inner">
       <div class="teacher-banner__text">
         <span class="teacher-banner__badge">מצב בדיקה למורה</span>
-        <span>כל 6 הימים פתוחים + לוח דוחות ניקוד למורה זמין כעת.</span>
+        <span>כל 7 הימים פתוחים + לוח דוחות ניקוד למורה זמין כעת.</span>
       </div>
       <div class="teacher-banner__actions">
         <button type="button" id="banner-report-btn" class="btn btn--sky-light btn--sm">
@@ -125,6 +125,7 @@
                 <th>יום 4 (ו')</th>
                 <th>יום 5 (א')</th>
                 <th>יום 6 (ב')</th>
+                <th>יום 7 (ג')</th>
                 <th>סה"כ נקודות</th>
                 <th>מספר פתרונות</th>
                 <th>ממוצע לתלמיד</th>
@@ -213,8 +214,8 @@
 
         <h1 class="hero__title">שבוע השפה העברית</h1>
         <p class="hero__subtitle">
-          מסע של 6 חידות יומיות, שאלות בונוס לבית, תגי הישגים ותחרות נקודות חיה בין הכיתות — בדרך אל
-          <strong>אליפות העברית של הראל!</strong>
+          מסע של 7 חידות יומיות, שאלות בונוס לבית, תגי הישגים, תחרות נקודות חיה בין הכיתות —
+          <strong>ותעודת אלוף/ת העברית האישית!</strong>
         </p>
 
         <!-- זיהוי תלמיד/ה ובחירת כיתה לתחרות הכיתות (חד-פעמי לכל השבוע) -->
@@ -266,9 +267,9 @@
         <div class="progress-summary" aria-label="התקדמות אישית בחידות">
           <div class="progress-summary__top">
             <span class="progress-summary__label">ההתקדמות שלך השבוע</span>
-            <strong class="progress-summary__count" id="progress-count-text">0 מתוך 6 חידות הושלמו</strong>
+            <strong class="progress-summary__count" id="progress-count-text">0 מתוך 7 חידות הושלמו</strong>
           </div>
-          <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="progress-bar-track">
+          <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" id="progress-bar-track">
             <div class="progress-bar__fill" id="progress-bar-fill"></div>
           </div>
         </div>
@@ -302,8 +303,8 @@
 
         <div id="countdown-live-msg" class="countdown-live" hidden>
           <p class="countdown-live__title">היום הוא יום השיא! 🎊</p>
-          <p class="countdown-live__sub">תודה לכל המשתתפים — הכיתה הזוכה תוכרז היום בחגיגה הבית־ספרית!</p>
-          <a href="#leaderboard-section" class="btn btn--mustard btn--sm">ללוח התוצאות הסופי 🏆</a>
+          <p class="countdown-live__sub">חידת הבוקר החגיגית ומחולל תעודת אלוף/ת העברית מחכים לכם באתר!</p>
+          <a href="#certificate-section" class="btn btn--mustard btn--sm">למחולל התעודה 🎓</a>
         </div>
 
         <p class="countdown-card__date" id="peak-date-display"></p>
@@ -319,14 +320,14 @@
   </header>
 
   <main class="main-content">
-    <!-- מקטע 1: מפת המסע של 6 הימים (סגנון לוח משחק) -->
+    <!-- מקטע 1: מפת המסע של 7 הימים (סגנון לוח משחק) -->
     <section class="section" id="roadmap-section" aria-labelledby="roadmap-title">
       <div class="container">
         <div class="section-head">
           <div>
-            <h2 class="section-head__title" id="roadmap-title">🗺️ מפת המסע — 6 ימי השפה העברית</h2>
+            <h2 class="section-head__title" id="roadmap-title">🗺️ מפת המסע — 7 ימי השפה העברית</h2>
             <p class="section-head__desc">
-              בכל יום בשעה <strong>08:00</strong> נפתחת חידה יומית ונסגרת באותו היום עם סגירת הבונוס (<strong>17:00</strong> בימי א'–ה', ו-<strong>14:00</strong> ביום שישי)! פתרו נכון כדי לזכות ב-<strong>10 נקודות לכיתה</strong> (+2 נקודות בונוס לניסיון ראשון) וב-<strong>+10 נקודות נוספות</strong> בשאלת הבונוס לבית (בימי א'–ה' 16:00–17:00, וביום שישי 13:00–14:00).
+              בכל יום בשעה <strong>08:00</strong> נפתחת חידה יומית (בימים 1–6 נסגרת עם הבונוס לבית: <strong>17:00</strong> בימי א'–ה', <strong>14:00</strong> בשישי; וביום 7 משימת בוקר בלבד עד <strong>13:00</strong>)! פתרו נכון כדי לזכות ב-<strong>10 נקודות לכיתה</strong> (+2 נקודות בונוס לניסיון ראשון) וב-<strong>+10 נקודות נוספות</strong> בבונוס לבית (ימים 1–6).
             </p>
           </div>
           <div class="legend" aria-label="מקרא מצבי הימים">
@@ -352,7 +353,7 @@
             <span class="panel__emoji" aria-hidden="true">🏅</span>
             <div>
               <h2 class="panel__title">מדף תגי ההישגים שלך</h2>
-              <p class="panel__sub" id="badges-summary-text">פתרו חידות יומיות כדי לפתוח את כל 6 המדבקות!</p>
+              <p class="panel__sub" id="badges-summary-text">פתרו חידות יומיות כדי לפתוח את כל 7 המדבקות!</p>
             </div>
           </div>
           <div class="badges-grid" id="badges-grid">
@@ -504,29 +505,29 @@
       </div>
     </section>
 
-    <!-- מקטע 5: מחולל תעודת אלוף/ת העברית (נפתח ביום האחרון · יום 6, שני 28.12) -->
+    <!-- מקטע 5: מחולל תעודת אלוף/ת העברית (נפתח ביום השביעי · שלישי, 29.12) -->
     <section class="section section--peak" id="certificate-section" aria-labelledby="cert-section-title">
       <div class="container">
         <div class="section-head section-head--peak">
           <div>
-            <span class="peak-kicker">🎓 יום 6 (שני, 28.12) · תעודה אישית</span>
+            <span class="peak-kicker">🎓 יום 7 (שלישי, 29.12) · תעודה אישית</span>
             <h2 class="section-head__title" id="cert-section-title">מחולל תעודת אלוף/ת העברית</h2>
             <p class="section-head__desc">
-              ביום האחרון של אתגרי השבוע (שני, 28.12) נפתח מחולל התעודה האישית — הזינו את שמכם והורידו תעודה מעוצבת לשמירה או להדפסה!
+              ביום השביעי של שבוע השפה (שלישי, 29.12) נפתח מחולל התעודה האישית — הזינו את שמכם והורידו תעודה מעוצבת לשמירה או להדפסה!
             </p>
           </div>
         </div>
 
-        <!-- מצב נעול עד יום 6 (שני, 28.12) -->
+        <!-- מצב נעול עד יום 7 (שלישי, 29.12) -->
         <div id="cert-locked-panel" class="peak-locked" hidden>
           <div class="peak-locked__icon" aria-hidden="true">🔒</div>
-          <h3 class="peak-locked__title">מחולל התעודה ייפתח ביום האחרון (יום 6 · שני, 28.12)!</h3>
+          <h3 class="peak-locked__title">מחולל התעודה ייפתח ביום השביעי (שלישי, 29.12)!</h3>
           <p class="peak-locked__desc" id="cert-locked-desc">
-            המחולל ייפתח אוטומטית ביום שני, 28.12 בשעה 08:00. בינתיים — המשיכו לפתור חידות ולצבור נקודות לכיתה!
+            המחולל ייפתח אוטומטית ביום שלישי, 29.12 בשעה 08:00. בינתיים — המשיכו לפתור חידות ולצבור נקודות לכיתה!
           </p>
         </div>
 
-        <!-- תוכן פתוח מיום 6 (שני, 28.12) ואילך -->
+        <!-- תוכן פתוח מיום 7 (שלישי, 29.12) ואילך -->
         <div id="cert-unlocked-content" class="peak-content">
           <div class="certificate-studio" id="certificate-studio">
             <div class="certificate-studio__header">
@@ -578,7 +579,7 @@
 
                 <div class="cert-score-box">
                   <span class="cert-score-box__label">ההישג שנצבר אוטומטית השבוע:</span>
-                  <strong class="cert-score-box__value" id="cert-form-score">0 מתוך 6 חידות · 0 נקודות לכיתה</strong>
+                  <strong class="cert-score-box__value" id="cert-form-score">0 מתוך 7 חידות · 0 נקודות לכיתה</strong>
                 </div>
 
                 <div class="cert-actions">
@@ -615,7 +616,7 @@
 
                       <p class="certificate__body" id="cert-body-text">
                         על השתתפות פעילה ומעוררת השראה בשבוע השפה העברית,
-                        ועל פתרון 0 מתוך 6 חידות השבוע בסקרנות, ביצירתיות ובאהבת השפה.
+                        ועל פתרון 0 מתוך 7 חידות השבוע בסקרנות, ביצירתיות ובאהבת השפה.
                       </p>
 
                       <div class="certificate__rank" id="cert-rank-badge">משתתפת בשבוע השפה העברית</div>
@@ -957,7 +958,7 @@
           <img src="harel-logo.png" alt='סמל בית ספר הראל לוד' class="qr-poster-card__logo" />
           <span class="qr-poster-card__kicker">בית ספר הראל לוד · כיתות ה'–ח'</span>
           <h4 class="qr-poster-card__title">שבוע השפה העברית</h4>
-          <p class="qr-poster-card__sub">22.12 – 28.12 · 6 חידות יומיות · שאלות בונוס לבית · אליפות 13 הכיתות!</p>
+          <p class="qr-poster-card__sub">22.12 – 29.12 · 7 חידות יומיות · שאלות בונוס לבית · אליפות 13 הכיתות!</p>
 
           <div class="qr-poster-card__code" id="qr-svg-container" aria-label="קוד QR לסריקה לאתר שבוע השפה העברית">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h41v41H0z"/><path stroke="#0e2a47" d="M4 4.5h7m1 0h1m1 0h1m2 0h3m2 0h1m3 0h3m1 0h7M4 5.5h1m5 0h1m3 0h1m1 0h3m1 0h1m1 0h2m2 0h1m3 0h1m5 0h1M4 6.5h1m1 0h3m1 0h1m2 0h1m1 0h1m2 0h1m2 0h5m1 0h1m2 0h1m1 0h3m1 0h1M4 7.5h1m1 0h3m1 0h1m1 0h1m2 0h1m4 0h2m4 0h2m2 0h1m1 0h3m1 0h1M4 8.5h1m1 0h3m1 0h1m1 0h1m2 0h1m4 0h2m1 0h1m3 0h1m2 0h1m1 0h3m1 0h1M4 9.5h1m5 0h1m1 0h1m3 0h1m2 0h1m2 0h1m1 0h3m3 0h1m5 0h1M4 10.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M12 11.5h1m1 0h1m1 0h1m1 0h1m2 0h5m2 0h1M4 12.5h1m3 0h1m1 0h4m2 0h1m2 0h1m1 0h1m2 0h2m3 0h5m2 0h1M6 13.5h2m1 0h1m1 0h5m2 0h4m3 0h5m3 0h2M4 14.5h3m1 0h4m1 0h3m1 0h3m2 0h1m2 0h1m1 0h2m4 0h1m1 0h1M5 15.5h1m1 0h2m2 0h1m1 0h1m1 0h3m1 0h2m2 0h3m1 0h1m1 0h1m6 0h1M5 16.5h3m2 0h3m1 0h1m2 0h1m1 0h2m3 0h5m1 0h1m1 0h2m1 0h2M7 17.5h2m2 0h2m1 0h1m1 0h3m3 0h6m1 0h1m1 0h1m2 0h1M5 18.5h2m3 0h2m2 0h1m2 0h3m1 0h2m1 0h12M4 19.5h1m4 0h1m3 0h3m1 0h5m1 0h5m1 0h2M5 20.5h2m3 0h2m1 0h3m1 0h2m2 0h1m2 0h2m2 0h1m1 0h1m1 0h1m2 0h1M6 21.5h4m1 0h1m3 0h1m1 0h4m1 0h1m1 0h1m2 0h1m1 0h1m3 0h3M7 22.5h2m1 0h1m2 0h1m2 0h2m1 0h3m2 0h1m2 0h1m1 0h3m1 0h1m1 0h1M7 23.5h1m1 0h1m1 0h2m2 0h4m2 0h3m1 0h1m1 0h2m1 0h2m3 0h1M4 24.5h1m1 0h1m3 0h1m2 0h2m1 0h1m1 0h2m2 0h5m1 0h1m1 0h1m1 0h2m2 0h1M4 25.5h1m1 0h2m1 0h1m2 0h2m1 0h2m3 0h2m2 0h2m1 0h1m1 0h1m1 0h1m1 0h3M7 26.5h1m1 0h2m2 0h1m3 0h2m1 0h2m2 0h2m1 0h3m2 0h1m2 0h1M8 27.5h1m3 0h2m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m1 0h3m5 0h2M4 28.5h3m1 0h4m4 0h2m1 0h1m1 0h1m3 0h2m1 0h6m1 0h2M12 29.5h1m1 0h4m1 0h1m1 0h1m4 0h3m3 0h1m1 0h2M4 30.5h7m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h2m2 0h1m1 0h1m1 0h2m1 0h1M4 31.5h1m5 0h1m2 0h2m5 0h1m4 0h1m2 0h1m3 0h1M4 32.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m2 0h1m3 0h3m1 0h6m1 0h1M4 33.5h1m1 0h3m1 0h1m3 0h1m1 0h2m4 0h1m4 0h1m2 0h5M4 34.5h1m1 0h3m1 0h1m7 0h2m1 0h2m1 0h1m1 0h2m1 0h4m1 0h1M4 35.5h1m5 0h1m2 0h1m2 0h1m1 0h5m1 0h2m2 0h2m3 0h1M4 36.5h7m1 0h1m1 0h1m6 0h1m1 0h1m1 0h4m7 0h1"/></svg>
@@ -980,6 +981,6 @@
   <!-- הודעת טוסט עדינה למשובים מהירים -->
   <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=20261221b"></script>
+  <script src="script.js?v=20261221c"></script>
 </body>
 </html>

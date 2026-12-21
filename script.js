@@ -67,7 +67,7 @@ const CONFIG = {
   // --- 6. תאריך ושעת יום השיא (לטיימר הספירה לאחור · שעון ישראל) ---
   peakDayDateTime: '2026-12-29T08:30:00+02:00',
 
-  // --- 7. תאריכי הפתיחה והסגירה של 6 ימי האתגר (נפתחים ב-08:00 ונסגרים בסוף שעת הבונוס באותו יום; מדלגים על שבת 26.12) ---
+  // --- 7. תאריכי הפתיחה והסגירה של 7 ימי האתגר (נפתחים ב-08:00 ונסגרים באותו יום; מדלגים על שבת 26.12) ---
   dayDates: [
     '2026-12-22', // יום 1 — שלישי 22.12 (פתוח 08:00–17:00 · בונוס 16:00–17:00)
     '2026-12-23', // יום 2 — רביעי 23.12 (פתוח 08:00–17:00 · בונוס 16:00–17:00)
@@ -75,6 +75,7 @@ const CONFIG = {
     '2026-12-25', // יום 4 — שישי 25.12 (פתוח 08:00–14:00 · בונוס 13:00–14:00)
     '2026-12-27', // יום 5 — ראשון 27.12 (פתוח 08:00–17:00 · בונוס 16:00–17:00)
     '2026-12-28', // יום 6 — שני 28.12 (פתוח 08:00–17:00 · בונוס 16:00–17:00 + משחק הניבים)
+    '2026-12-29', // יום 7 — שלישי 29.12 (משימת בוקר בלבד 08:00–13:00 + מחולל התעודה!)
   ],
 
   // --- 8. מערך 6 החידות היומיות של בית ספר הראל (כולל איורי SVG מונפשים מובנים) ---
@@ -382,9 +383,73 @@ const CONFIG = {
       didYouKnow:
         'כשמישהו חולם בהקיץ או לא מרוכז אומרים ש"הראש שלו בעננים" – אבל בעברית תקנית יש מילה אחת למי שנמצא במצב הזה: מְרֻחָף או חוֹלְמָנִי.',
     },
+    {
+      id: 7,
+      dayLabel: 'יום 7 · יום השיא',
+      category: 'חידת סיום חגיגית',
+      badgeName: 'אלוף/ת הגמר',
+      icon: '🛹',
+      closeHour: 13,
+      question:
+        'בפארק ובמגרש עומדים עליו וגולשים על ארבעה גלגלים: איך האקדמיה ללשון העברית קוראת ל"סקייטבורד"?',
+      svgIllustration: `
+        <svg viewBox="0 0 360 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="איור צבעוני של סקייטבורד גולש על מסלול עם כוכבים">
+          <defs>
+            <linearGradient id="d7-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#E0F2FE" />
+              <stop offset="100%" stop-color="#FEF9C3" />
+            </linearGradient>
+            <linearGradient id="d7-deck" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#0E2A47" />
+              <stop offset="50%" stop-color="#0284C7" />
+              <stop offset="100%" stop-color="#0E2A47" />
+            </linearGradient>
+          </defs>
+          <rect x="8" y="8" width="344" height="154" rx="22" fill="url(#d7-bg)" stroke="#BAE6FD" stroke-width="2" />
+          <!-- מסלול גלישה תחתון -->
+          <path d="M44 138 Q180 132 316 138" stroke="#94A3B8" stroke-width="3" stroke-dasharray="8 7" stroke-linecap="round" fill="none" />
+          <ellipse cx="180" cy="136" rx="82" ry="7" fill="#0E2A47" opacity="0.12" />
+
+          <!-- סקייטבורד מונפש -->
+          <g class="svg-skate-glide">
+            <!-- קווי מהירות מאחורי הלוח -->
+            <line x1="274" y1="74" x2="312" y2="74" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
+            <line x1="282" y1="88" x2="306" y2="88" stroke="#F5C443" stroke-width="3" stroke-linecap="round" />
+
+            <!-- צירי הגלגלים (טראקס) -->
+            <rect x="115" y="99" width="18" height="14" rx="4" fill="#64748B" stroke="#0E2A47" stroke-width="2" />
+            <rect x="227" y="99" width="18" height="14" rx="4" fill="#64748B" stroke="#0E2A47" stroke-width="2" />
+
+            <!-- לוח הסקייטבורד -->
+            <path d="M84 82 Q100 98 122 98 H238 Q260 98 276 82 Q279 75 271 73 Q255 86 238 86 H122 Q105 86 89 73 Q81 75 84 82 Z" fill="url(#d7-deck)" stroke="#0E2A47" stroke-width="2.5" stroke-linejoin="round" />
+            <!-- פס זהב מרכזי על הלוח -->
+            <path d="M124 91 H236" stroke="#F5C443" stroke-width="4.5" stroke-linecap="round" />
+
+            <!-- גלגל שמאלי -->
+            <circle cx="124" cy="117" r="14" fill="#F5C443" stroke="#0E2A47" stroke-width="2.8" />
+            <circle cx="124" cy="117" r="5" fill="#FFFFFF" stroke="#0E2A47" stroke-width="2" />
+
+            <!-- גלגל ימני -->
+            <circle cx="236" cy="117" r="14" fill="#F5C443" stroke="#0E2A47" stroke-width="2.8" />
+            <circle cx="236" cy="117" r="5" fill="#FFFFFF" stroke="#0E2A47" stroke-width="2" />
+          </g>
+
+          <!-- כוכבי ניצחון מעל -->
+          <polygon points="72,38 75,46 83,48 75,50 72,58 69,50 61,48 69,46" fill="#F5C443" />
+          <polygon points="292,34 294.5,41 301.5,43 294.5,45 292,52 289.5,45 282.5,43 289.5,41" fill="#0EA5E9" />
+          <circle cx="180" cy="40" r="5" fill="#22C55E" opacity="0.8" />
+        </svg>
+      `,
+      emojiClue: '',
+      hint: 'שימו לב לשתי מילים עבריות שמתחבאות יחד בתוך המילה התקנית: גַּלְגַּל + גָּלַשׁ!',
+      options: ['גַּלְשׁוֹנִית', 'לוּחַ־גַּלְגַּל', 'גַּלְגֶּשֶׁת', 'מַחְלִיקוֹן'],
+      correctIndex: 2,
+      didYouKnow:
+        'המילה "גַּלְגֶּשֶׁת" אושרה באקדמיה ללשון העברית בשנת תשס"ג (2003) כחלופה לסקייטבורד — שילוב מבריק המרמז גם על "גַּלְגַּל" וגם על הפועל "גָּלַשׁ" (וברבים: גַּלְגָּשׁוֹת)!',
+    },
   ],
 
-  // --- 8ב. קטעי מידע יומיים ("דקה של עברית") לכל אחד מ-6 הימים ---
+  // --- 8ב. קטעי מידע יומיים ("דקה של עברית") לכל אחד מ-7 הימים ---
   dailyStories: {
     1: {
       title: 'הנס היחיד בהיסטוריה: איך העברית קמה לתחייה?',
@@ -448,9 +513,20 @@ const CONFIG = {
         'והביטוי "יצא המרצע מן השק"? מַרְצֵעַ הוא כלי חד של סנדלרים; אם מנסים להחביא אותו בתוך שק בד, החוד הדק מנקב את השק ויוצא החוצה — ולכן משתמשים בביטוי כשסוד מתגלה לפתע.',
       ],
       highlight:
-        'והפתעה קטנה לסיום השבוע: למרות הביטוי המפורסם "טמן את ראשו בחול", יענים בטבע כלל לא טומנות את הראש בחול — הן רק מתכופפות להפוך את הביצים שלהן בקן!',
+        'והפתעה קטנה: למרות הביטוי המפורסם "טמן את ראשו בחול", יענים בטבע כלל לא טומנות את הראש בחול — הן רק מתכופפות להפוך את הביצים שלהן בקן!',
       discussion:
         'איזה ביטוי עברי אהוב עליכם במיוחד, ואיך הייתם מציירים אותו כחידת איור לחברים?',
+    },
+    7: {
+      title: 'עברית בתנועה — איך ממציאים שמות לכלי גלישה וגלגלים?',
+      paragraphs: [
+        'הגענו ליום השביעי והחגיגי של שבוע השפה העברית בבית ספר הראל! לאורך כל השבוע גילינו שהעברית היא שפה חיה, יצירתית ומתחדשת — שמתאימה את עצמה לכל המצאה חדשה, גם על גלגלים.',
+        'אליעזר בן-יהודה חידש את המילה "אוֹפַנַּיִם" (שני אופנים = שני גלגלים), ובהמשך חידשה האקדמיה ללשון גם את "קַטְנוֹעַ" (קטן + מנוע), את "גַּלְגִּלִּיוֹת לַהַב" לרולרבליידס ואת המילה המיוחדת של חידת היום!',
+      ],
+      highlight:
+        'כל הכבוד על שבוע שלם של סקרנות, משחק ושפה עברית עשירה — בסיום החידה מחכה לכם למטה מחולל תעודת אלוף/ת העברית האישית שלכם! 🎓',
+      discussion:
+        'איזו מילה עברית חדשה שלמדתם במהלך השבוע הכי הפתיעה אתכם — והייתם רוצים לאמץ בדיבור היומיומי?',
     },
   },
 
@@ -1077,10 +1153,15 @@ function formatCountdownHms(totalSec) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+function hasBonusRiddle(riddleId) {
+  return Boolean(CONFIG.bonusRiddles?.[riddleId]);
+}
+
 function getDayWindowState(dayIndex) {
-  const riddleId = dayIndex + 1;
-  const openHour = CONFIG.dailyOpenHour || 8;
-  const closeHour = CONFIG.bonusRiddles?.[riddleId]?.endHour ?? 17;
+  const riddle = CONFIG.riddles[dayIndex];
+  const riddleId = riddle?.id || dayIndex + 1;
+  const openHour = riddle?.openHour ?? CONFIG.dailyOpenHour ?? 8;
+  const closeHour = riddle?.closeHour ?? CONFIG.bonusRiddles?.[riddleId]?.endHour ?? 17;
   const windowLabel = formatHourRange(openHour, closeHour);
 
   if (state.teacherMode) {
@@ -1136,8 +1217,11 @@ function isDayToday(dayIndex) {
 
 function getBonusWindowState(riddleId) {
   const bonus = CONFIG.bonusRiddles?.[riddleId];
-  const startHour = bonus?.startHour ?? 16;
-  const endHour = bonus?.endHour ?? 17;
+  if (!bonus) {
+    return { status: 'none', startHour: 0, endHour: 0, secondsRemaining: 0, windowLabel: '' };
+  }
+  const startHour = bonus.startHour ?? 16;
+  const endHour = bonus.endHour ?? 17;
   const windowLabel = formatHourRange(startHour, endHour);
 
   if (state.teacherMode) {
@@ -1198,8 +1282,8 @@ function createEmptyClassRecord() {
   return {
     total: 0,
     solves: 0,
-    byDay: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
-    solvesByDay: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+    byDay: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 },
+    solvesByDay: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 },
   };
 }
 
@@ -1216,7 +1300,7 @@ function ensureClassEntry(cls) {
     state.classScores[cls] = createEmptyClassRecord();
   }
   if (!state.classScores[cls].solvesByDay) {
-    state.classScores[cls].solvesByDay = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+    state.classScores[cls].solvesByDay = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
   }
   if (typeof state.classScores[cls].solves !== 'number') {
     state.classScores[cls].solves = 0;
@@ -1317,6 +1401,7 @@ function loadStateFromStorage() {
                 4: Number(parsedScores[cls].byDay?.[4]) || 0,
                 5: Number(parsedScores[cls].byDay?.[5]) || 0,
                 6: Number(parsedScores[cls].byDay?.[6]) || 0,
+                7: Number(parsedScores[cls].byDay?.[7]) || 0,
               },
               solvesByDay: {
                 1: Number(parsedScores[cls].solvesByDay?.[1]) || 0,
@@ -1325,6 +1410,7 @@ function loadStateFromStorage() {
                 4: Number(parsedScores[cls].solvesByDay?.[4]) || 0,
                 5: Number(parsedScores[cls].solvesByDay?.[5]) || 0,
                 6: Number(parsedScores[cls].solvesByDay?.[6]) || 0,
+                7: Number(parsedScores[cls].solvesByDay?.[7]) || 0,
               },
             };
           }
@@ -1612,7 +1698,7 @@ async function initCloudSync() {
             }
             fresh[cls].total = Number(data.total) || 0;
             fresh[cls].solves = Number(data.solves) || 0;
-            for (let d = 1; d <= 6; d += 1) {
+            for (let d = 1; d <= 7; d += 1) {
               fresh[cls].byDay[d] = Number(data[`day_${d}`]) || 0;
               fresh[cls].solvesByDay[d] = Number(data[`solves_day_${d}`]) || 0;
             }
@@ -1651,6 +1737,7 @@ function applyRemoteScoresSnapshot(remoteMap) {
         4: Number(entry.byDay?.[4]) || 0,
         5: Number(entry.byDay?.[5]) || 0,
         6: Number(entry.byDay?.[6]) || 0,
+        7: Number(entry.byDay?.[7]) || 0,
       },
       solvesByDay: {
         1: Number(entry.solvesByDay?.[1]) || 0,
@@ -1659,6 +1746,7 @@ function applyRemoteScoresSnapshot(remoteMap) {
         4: Number(entry.solvesByDay?.[4]) || 0,
         5: Number(entry.solvesByDay?.[5]) || 0,
         6: Number(entry.solvesByDay?.[6]) || 0,
+        7: Number(entry.solvesByDay?.[7]) || 0,
       },
     };
   });
@@ -2082,7 +2170,7 @@ function getArrowLeftSvg() {
   </svg>`;
 }
 
-// --- רינדור מפת המסע של 6 הימים ---
+// --- רינדור מפת המסע של 7 הימים ---
 
 function renderRoadmap() {
   const grid = document.getElementById('days-grid');
@@ -2093,16 +2181,17 @@ function renderRoadmap() {
 
   CONFIG.riddles.forEach((riddle, index) => {
     const dayWin = getDayWindowState(index);
-    const isOpen = dayWin.status === 'open' || dayWin.status === 'teacher';
     const isClosed = dayWin.status === 'closed';
     const isUpcoming = dayWin.status === 'upcoming';
     const closeHourLabel = `${String(dayWin.closeHour).padStart(2, '0')}:00`;
     const today = isDayToday(index);
     const solvedEntry = state.solvedMeta[riddle.id];
     const solved = Boolean(solvedEntry);
-    const bonusSolved = Boolean(state.solvedBonusMeta[riddle.id]);
+    const hasBonus = hasBonusRiddle(riddle.id);
+    const bonusSolved = hasBonus && Boolean(state.solvedBonusMeta[riddle.id]);
     const bonusWindow = getBonusWindowState(riddle.id);
     const dateLabel = formatShortHebrewDate(CONFIG.dayDates[index]);
+    const isFinale = index === CONFIG.riddles.length - 1 && CONFIG.riddles.length % 3 === 1;
 
     const card = document.createElement('button');
     card.type = 'button';
@@ -2110,6 +2199,7 @@ function renderRoadmap() {
     card.id = `day-card-${riddle.id}`;
 
     const classes = ['day-card'];
+    if (isFinale) classes.push('day-card--finale');
     if (isUpcoming) classes.push('day-card--locked');
     else if (solved) classes.push('day-card--done');
     else if (isClosed) classes.push('day-card--locked', 'day-card--closed');
@@ -2126,22 +2216,28 @@ function renderRoadmap() {
       statusHtml = `<span class="day-card__status day-card__status--locked">${getLockSvg()}<span>ייפתח ב-${dateLabel}</span></span>`;
       ptsHtml = `<span class="day-card__pts">+${CONFIG.pointsPerRiddle} נק'</span>`;
       ctaHtml = `<span class="day-card__cta">${getLockSvg()}<span>נעול</span></span>`;
-      cardTitle = 'אתגר סודי';
-      cardDesc = `החידה תיפתח ב-${dateLabel} בשעות ${dayWin.windowLabel} — יש למה לחכות!`;
+      cardTitle = hasBonus ? 'אתגר סודי' : 'חידת הבוקר של יום השיא';
+      cardDesc = hasBonus
+        ? `החידה תיפתח ב-${dateLabel} בשעות ${dayWin.windowLabel} — יש למה לחכות!`
+        : `משימת בוקר חגיגית בלבד (${dayWin.windowLabel}) + פתיחת מחולל תעודת אלוף/ת העברית!`;
     } else if (solved) {
       statusHtml = `<span class="day-card__status day-card__status--done">${getCheckSvg()}<span>הושלם!</span></span>`;
       const dayTotalPts =
         (Number(solvedEntry.points) || 0) + (bonusSolved ? Number(state.solvedBonusMeta[riddle.id]?.points) || CONFIG.bonusPoints : 0);
       ptsHtml = `<span class="day-card__pts">+${dayTotalPts} נק' נצברו ✓</span>`;
-      ctaHtml = isClosed
+      ctaHtml = isClosed || !hasBonus
         ? `<span class="day-card__cta"><span>לצפייה מחדש</span>${getArrowLeftSvg()}</span>`
         : `<span class="day-card__cta"><span>לחידה ולבונוס לבית</span>${getArrowLeftSvg()}</span>`;
       cardTitle = riddle.category;
-      cardDesc = bonusSolved
-        ? 'הושלמו גם חידת היום וגם שאלת הבונוס לבית! לחצו לצפייה מחדש.'
-        : isClosed
-          ? 'כל הכבוד! השלמת את חידת היום בזמן. לחצו לצפייה מחדש ב"דקה של עברית" וב-"הידעת?".'
-          : `החידה נפתרה בהצלחה! אל תשכחו את שאלת הבונוס לבית (${bonusWindow.windowLabel} · +${CONFIG.bonusPoints} נק').`;
+      if (!hasBonus) {
+        cardDesc = 'כל הכבוד! השלמת את חידת הבוקר של יום השיא — אל תשכחו להוריד למטה את התעודה האישית! 🎓';
+      } else {
+        cardDesc = bonusSolved
+          ? 'הושלמו גם חידת היום וגם שאלת הבונוס לבית! לחצו לצפייה מחדש.'
+          : isClosed
+            ? 'כל הכבוד! השלמת את חידת היום בזמן. לחצו לצפייה מחדש ב"דקה של עברית" וב-"הידעת?".'
+            : `החידה נפתרה בהצלחה! אל תשכחו את שאלת הבונוס לבית (${bonusWindow.windowLabel} · +${CONFIG.bonusPoints} נק').`;
+      }
     } else if (isClosed) {
       statusHtml = `<span class="day-card__status day-card__status--closed">⏰ ההגשה נסגרה</span>`;
       ptsHtml = bonusSolved
@@ -2151,23 +2247,31 @@ function renderRoadmap() {
         ? `<span class="day-card__cta"><span>לצפייה מחדש</span>${getArrowLeftSvg()}</span>`
         : `<span class="day-card__cta">${getLockSvg()}<span>הסתיים</span></span>`;
       cardTitle = riddle.category;
-      cardDesc = `זמן המענה ליום זה הסתיים ב-${dateLabel} בשעה ${closeHourLabel}. נתראה בחידה הבאה!`;
+      cardDesc = hasBonus
+        ? `זמן המענה ליום זה הסתיים ב-${dateLabel} בשעה ${closeHourLabel}. נתראה בחידה הבאה!`
+        : `זמן המענה לחידת הבוקר הסתיים בשעה ${closeHourLabel}. מחולל התעודה האישית פתוח למטה! 🎓`;
     } else if (today && dayWin.status === 'open') {
       statusHtml = `<span class="day-card__status day-card__status--today">🔥 פתוח עד ${closeHourLabel}!</span>`;
       ptsHtml = `<span class="day-card__pts">עד +${CONFIG.pointsPerRiddle + CONFIG.firstTryBonus} נק'</span>`;
       ctaHtml = `<span class="day-card__cta"><span>לפתיחת אתגר היום</span>${getArrowLeftSvg()}</span>`;
       cardTitle = riddle.category;
-      cardDesc = `לחצו כדי לקרוא את "דקה של עברית", לפתור את חידת היום (פתוחה עד ${closeHourLabel}) ולגלות את הבונוס לבית!`;
+      cardDesc = hasBonus
+        ? `לחצו כדי לקרוא את "דקה של עברית", לפתור את חידת היום (פתוחה עד ${closeHourLabel}) ולגלות את הבונוס לבית!`
+        : `משימת הבוקר החגיגית של יום השיא (פתוחה עד ${closeHourLabel}) — ולאחר מכן הפיקו את התעודה האישית למטה! 🎓`;
     } else {
       statusHtml = `<span class="day-card__status day-card__status--open">פתוח לבדיקה</span>`;
       ptsHtml = `<span class="day-card__pts">עד +${CONFIG.pointsPerRiddle + CONFIG.firstTryBonus} נק'</span>`;
       ctaHtml = `<span class="day-card__cta"><span>לפתיחת אתגר היום</span>${getArrowLeftSvg()}</span>`;
       cardTitle = riddle.category;
-      cardDesc = `לחצו כדי לפתור את החידה היומית (שעות התלמידים: ${dayWin.windowLabel}) ולקרוא את "דקה של עברית"!`;
+      cardDesc = hasBonus
+        ? `לחצו כדי לפתור את החידה היומית (שעות התלמידים: ${dayWin.windowLabel}) ולקרוא את "דקה של עברית"!`
+        : `משימת בוקר בלבד לתלמידים (${dayWin.windowLabel}) + מחולל התעודה האישית למטה!`;
     }
 
     let bonusTagHtml = '';
-    if (bonusSolved) {
+    if (!hasBonus) {
+      bonusTagHtml = `<span class="day-card__bonus-tag">☀️ משימת בוקר בלבד (${dayWin.windowLabel}) · ללא בונוס אחה"צ · 🎓 כולל תעודה אישית</span>`;
+    } else if (bonusSolved) {
       bonusTagHtml = `<span class="day-card__bonus-tag day-card__bonus-tag--done">🏠 בונוס לבית הושלם ✓ (+${CONFIG.bonusPoints} נק')</span>`;
     } else if (bonusWindow.status === 'open') {
       bonusTagHtml = `<span class="day-card__bonus-tag day-card__bonus-tag--live">🔥 בונוס לבית פתוח עכשיו! (${bonusWindow.windowLabel} · +${CONFIG.bonusPoints} נק')</span>`;
@@ -2220,7 +2324,7 @@ function renderRoadmap() {
 }
 
 function getTargetTodayRiddle() {
-  // 1. אם היום הוא אחד מ-6 ימי התחרות והוא פתוח כעת — מחזירים אותו
+  // 1. אם היום הוא אחד מ-7 ימי התחרות והוא פתוח כעת — מחזירים אותו
   for (let i = 0; i < CONFIG.riddles.length; i += 1) {
     if (isDayToday(i) && isDayUnlocked(i)) {
       return CONFIG.riddles[i];
@@ -2260,7 +2364,7 @@ function renderHeroTodayButton() {
       const nextDate = formatShortHebrewDate(CONFIG.dayDates[nextIdx]);
       btn.textContent = `⏳ האתגר הבא (${nextRiddle.dayLabel}) ייפתח ב-${nextDate} בשעה ${openHourLabel} · למפת המסע ↓`;
     } else {
-      btn.textContent = '🏆 כל 6 אתגרי השבוע הסתיימו — ללוח התוצאות הסופי ↓';
+      btn.textContent = '🎓 כל 7 חידות השבוע הסתיימו — להפקת התעודה האישית ↓';
     }
     return;
   }
@@ -2269,10 +2373,11 @@ function renderHeroTodayButton() {
   const dayWin = getDayWindowState(target.id - 1);
   const closeHourLabel = `${String(dayWin.closeHour).padStart(2, '0')}:00`;
   const isSolved = Boolean(state.solvedMeta[target.id]);
-  const bonusSolved = Boolean(state.solvedBonusMeta[target.id]);
+  const hasBonus = hasBonusRiddle(target.id);
+  const bonusSolved = hasBonus && Boolean(state.solvedBonusMeta[target.id]);
   const bonusWindow = getBonusWindowState(target.id);
 
-  if (isSolved && !bonusSolved && bonusWindow.status === 'open') {
+  if (isSolved && hasBonus && !bonusSolved && bonusWindow.status === 'open') {
     btn.textContent = `🏠 שאלת בונוס לבית פתוחה עכשיו! (${target.dayLabel} · +${CONFIG.bonusPoints} נק') ←`;
   } else if (isSolved) {
     btn.textContent = `✅ אתגר ${target.dayLabel} הושלם — לפתיחה מחדש ←`;
@@ -2296,13 +2401,14 @@ function handleHeroTodayClick() {
       const label = nextIdx === 0 ? 'האתגר הראשון' : `אתגר ${nextRiddle.dayLabel}`;
       showToast(`${label} ייפתח אוטומטית בתאריך ${nextDate} בשעה ${openHourLabel} — בינתיים בחרו כיתה והתכוננו! ⏳`);
     } else {
-      const board = document.getElementById('leaderboard-section');
-      if (board) board.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      showToast('כל 6 אתגרי שבוע השפה הסתיימו! צפו בטבלת התוצאות הסופית 🏆');
+      const cert = document.getElementById('certificate-section');
+      if (cert) cert.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast('כל 7 חידות שבוע השפה הסתיימו! הפיקו עכשיו את תעודת אלוף/ת העברית האישית 🎓');
     }
     return;
   }
   const openBonusDirect =
+    hasBonusRiddle(target.id) &&
     Boolean(state.solvedMeta[target.id]) &&
     !state.solvedBonusMeta[target.id] &&
     getBonusWindowState(target.id).status === 'open';
@@ -2322,14 +2428,15 @@ function renderBadgesShelf() {
   if (summary) {
     summary.textContent =
       solvedCount === CONFIG.riddles.length
-        ? 'מדהים! אספת את כל 6 תגי ההישגים של שבוע השפה העברית! 🏆'
+        ? `מדהים! אספת את כל ${CONFIG.riddles.length} תגי ההישגים של שבוע השפה העברית! 🏆`
         : `נאספו ${solvedCount} מתוך ${CONFIG.riddles.length} מדבקות — פתרו עוד חידות כדי להשלים את האוסף!`;
   }
 
   CONFIG.riddles.forEach((riddle) => {
     const unlocked = Boolean(state.solvedMeta[riddle.id]);
     const item = document.createElement('div');
-    item.className = `badge-sticker${unlocked ? ' is-unlocked' : ''}`;
+    const isFinale = riddle.id === CONFIG.riddles.length && CONFIG.riddles.length % 3 === 1;
+    item.className = `badge-sticker${unlocked ? ' is-unlocked' : ''}${isFinale ? ' badge-sticker--finale' : ''}`;
     item.title = unlocked
       ? `הושג ב${riddle.dayLabel}!`
       : `פתרו את חידת ${riddle.dayLabel} כדי לפתוח תג זה`;
@@ -2839,6 +2946,10 @@ function updateBonusStatusText(riddle, win, bonusSolvedEntry) {
 
 function renderBonusPanel(riddle) {
   const bonus = CONFIG.bonusRiddles?.[riddle.id];
+  const bonusTab = document.getElementById('modal-tab-bonus');
+  const bonusPanel = document.getElementById('modal-panel-bonus');
+  const goBonusBtn = document.getElementById('modal-go-bonus-btn');
+  const modalTabs = document.querySelector('#riddle-modal .modal-tabs');
   const lockedView = document.getElementById('bonus-locked-view');
   const activeView = document.getElementById('bonus-active-view');
   const lockedTitle = document.getElementById('bonus-locked-title');
@@ -2852,7 +2963,19 @@ function renderBonusPanel(riddle) {
   const dykEl = document.getElementById('bonus-dyk');
   const dykTextEl = document.getElementById('bonus-dyk-text');
 
-  if (!bonus || !lockedView || !activeView || !optionsEl) return;
+  const hasBonus = Boolean(bonus);
+  if (bonusTab) bonusTab.hidden = !hasBonus;
+  if (goBonusBtn) goBonusBtn.hidden = !hasBonus;
+  if (modalTabs) {
+    modalTabs.classList.toggle('modal-tabs--2', !hasBonus);
+    modalTabs.classList.toggle('modal-tabs--3', hasBonus);
+  }
+  if (!hasBonus) {
+    if (bonusPanel) bonusPanel.hidden = true;
+    return;
+  }
+
+  if (!lockedView || !activeView || !optionsEl) return;
 
   const bonusSolvedEntry = state.solvedBonusMeta[riddle.id];
   const bonusSolved = Boolean(bonusSolvedEntry);
@@ -2954,7 +3077,8 @@ function startBonusWindowTicker(riddle) {
     bonusCountdownInterval = null;
   }
 
-  let lastStatus = getBonusWindowState(riddle.id).status;
+  const hasBonus = hasBonusRiddle(riddle.id);
+  let lastStatus = hasBonus ? getBonusWindowState(riddle.id).status : 'none';
   let lastDayStatus = getDayWindowState(riddle.id - 1).status;
 
   bonusCountdownInterval = setInterval(() => {
@@ -2965,7 +3089,7 @@ function startBonusWindowTicker(riddle) {
       return;
     }
 
-    const win = getBonusWindowState(riddle.id);
+    const win = hasBonus ? getBonusWindowState(riddle.id) : { status: 'none' };
     const dayWin = getDayWindowState(riddle.id - 1);
     if (win.status !== lastStatus || dayWin.status !== lastDayStatus) {
       lastStatus = win.status;
@@ -2983,7 +3107,7 @@ function startBonusWindowTicker(riddle) {
         if (hintArea) hintArea.hidden = true;
         if (feedbackEl) {
           feedbackEl.className = 'feedback-box feedback-box--error';
-          feedbackEl.textContent = `⏰ זמן המענה לחידת ${riddle.dayLabel} הסתיים בשעה ${closeLabel}. נתראה בחידה הבאה!`;
+          feedbackEl.textContent = `⏰ זמן המענה לחידת ${riddle.dayLabel} הסתיים בשעה ${closeLabel}.`;
           feedbackEl.hidden = false;
         }
       }
@@ -2992,7 +3116,9 @@ function startBonusWindowTicker(riddle) {
       return;
     }
 
-    updateBonusStatusText(riddle, win, state.solvedBonusMeta[riddle.id]);
+    if (hasBonus) {
+      updateBonusStatusText(riddle, win, state.solvedBonusMeta[riddle.id]);
+    }
   }, 1000);
 }
 
@@ -3098,7 +3224,8 @@ function handleBonusOptionSelect(riddle, bonus, chosenIndex, clickedBtn) {
 }
 
 function setRiddleModalTab(tab) {
-  const activeTab = tab === 'riddle' || tab === 'bonus' ? tab : 'story';
+  const canUseBonus = state.activeRiddleId ? hasBonusRiddle(state.activeRiddleId) : true;
+  const activeTab = tab === 'riddle' ? 'riddle' : tab === 'bonus' && canUseBonus ? 'bonus' : 'story';
   const riddleTab = document.getElementById('modal-tab-riddle');
   const storyTab = document.getElementById('modal-tab-story');
   const bonusTab = document.getElementById('modal-tab-bonus');
@@ -3409,9 +3536,9 @@ function renderIdiomGameSection() {
 }
 
 function renderCertificateSection() {
-  const day6Win = getDayWindowState(5);
-  // מחולל התעודה נפתח ביום האחרון של האתגר (יום 6 · שני, 28.12 ב-08:00) ונשאר זמין להורדה גם בערב ובסיום השבוע
-  const unlocked = day6Win.status === 'open' || day6Win.status === 'closed' || day6Win.status === 'teacher';
+  const day7Win = getDayWindowState(6);
+  // מחולל התעודה נפתח ביום השביעי (שלישי, 29.12 ב-08:00) ונשאר זמין להורדה גם בהמשך היום ובערב
+  const unlocked = day7Win.status === 'open' || day7Win.status === 'closed' || day7Win.status === 'teacher';
   const lockedPanel = document.getElementById('cert-locked-panel');
   const unlockedContent = document.getElementById('cert-unlocked-content');
   const lockedDesc = document.getElementById('cert-locked-desc');
@@ -3420,9 +3547,9 @@ function renderCertificateSection() {
   if (unlockedContent) unlockedContent.hidden = !unlocked;
 
   if (!unlocked && lockedDesc) {
-    const day6Date = formatFullHebrewDate(parseLocalDate(CONFIG.dayDates[5]));
+    const day7Date = formatFullHebrewDate(parseLocalDate(CONFIG.dayDates[6]));
     const openHourLabel = `${String(CONFIG.dailyOpenHour || 8).padStart(2, '0')}:00`;
-    lockedDesc.textContent = `המחולל ייפתח אוטומטית ב-${day6Date} בשעה ${openHourLabel} (היום האחרון לאתגר). בינתיים המשיכו לפתור חידות, לאסוף מדבקות ולצבור נקודות לכיתה!`;
+    lockedDesc.textContent = `המחולל ייפתח אוטומטית ב-${day7Date} בשעה ${openHourLabel} (היום השביעי של שבוע השפה). בינתיים המשיכו לפתור חידות, לאסוף מדבקות ולצבור נקודות לכיתה!`;
   }
 
   updateCertificatePreview();
@@ -3828,6 +3955,7 @@ function renderTeacherReportTable() {
       <td>${data.byDay[4] || 0}</td>
       <td>${data.byDay[5] || 0}</td>
       <td>${data.byDay[6] || 0}</td>
+      <td>${data.byDay[7] || 0}</td>
       <td>${total}</td>
       <td>${solves}</td>
       <td class="teacher-table__total">${formatAverageScore(avgPerStudent)}</td>
@@ -3846,6 +3974,7 @@ function exportTeacherCsv() {
     "יום 4 (ו')",
     "יום 5 (א')",
     "יום 6 (ב')",
+    "יום 7 (ג')",
     'סה"כ נקודות',
     'מספר פתרונות',
     'ממוצע לתלמיד',
@@ -3880,6 +4009,7 @@ function exportTeacherCsv() {
         data.byDay[4] || 0,
         data.byDay[5] || 0,
         data.byDay[6] || 0,
+        data.byDay[7] || 0,
         total,
         solves,
         formatAverageScore(avgPerStudent),
@@ -4081,7 +4211,7 @@ function printQrPoster() {
     <img src="${logoUrl}" alt='סמל בית ספר הראל לוד' class="school-logo" />
     <span class="kicker">בית ספר הראל לוד · כיתות ה'–ח'</span>
     <h1>שבוע השפה העברית</h1>
-    <p class="sub">22.12 – 28.12 · 6 חידות יומיות · שאלות בונוס לבית · אליפות 13 הכיתות!</p>
+    <p class="sub">22.12 – 29.12 · 7 חידות יומיות · שאלות בונוס לבית · אליפות 13 הכיתות!</p>
     <div class="qr-box">${qrSvgMarkup}</div>
     <p class="cta">📱 סרקו עם מצלמת הטלפון והצטרפו לאליפות!</p>
     <p class="steps">בוחרים כיתה · מזינים שם מלא · פותרים את חידת היום וצוברים נקודות לכיתה!</p>
@@ -4186,7 +4316,7 @@ function setTeacherMode(enabled) {
 
   showToast(
     enabled
-      ? 'מצב בדיקה למורה הופעל — כל 6 החידות, שאלות הבונוס לבית ומשחק הניבים פתוחים ללא שמירה (אפשר לבדוק חופשי בלי להירשם!).'
+      ? 'מצב בדיקה למורה הופעל — כל 7 החידות, שאלות הבונוס לבית, משחק הניבים ומחולל התעודה פתוחים ללא שמירה!'
       : 'יצאת ממצב בדיקה למורה — נתוני הבדיקה נוקו אוטומטית.'
   );
 }
