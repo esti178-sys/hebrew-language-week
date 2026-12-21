@@ -851,8 +851,12 @@ input {
   background-color: #cbd5e1;
 }
 
+.legend__dot--closed {
+  background-color: #fca5a5;
+}
+
 /* ==========================================================================
-   מפת המסע של 7 הימים (סגנון לוח משחק צבעוני ומזמין)
+   מפת המסע של 6 הימים (סגנון לוח משחק צבעוני ומזמין)
    ========================================================================== */
 .days-grid {
   display: grid;
@@ -966,6 +970,11 @@ input {
   color: var(--text-muted);
 }
 
+.day-card__status--closed {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
 .day-card__topic {
   font-family: var(--font-display);
   font-size: 1.16rem;
@@ -1063,6 +1072,11 @@ input {
 .day-card--locked .day-card__pts {
   background-color: var(--bg-muted);
   color: var(--text-muted);
+}
+
+.day-card--closed {
+  background-color: #fbfbfc;
+  border-color: #e2e8f0;
 }
 
 /* כרטיס פסגת יום השיא (יום ז') */
