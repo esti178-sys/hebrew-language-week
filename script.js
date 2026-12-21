@@ -3408,8 +3408,29 @@ function renderIdiomGameSection() {
   }
 }
 
+function renderCertificateSection() {
+  const day6Win = getDayWindowState(5);
+  // מחולל התעודה נפתח ביום האחרון של האתגר (יום 6 · שני, 28.12 ב-08:00) ונשאר זמין להורדה גם בערב ובסיום השבוע
+  const unlocked = day6Win.status === 'open' || day6Win.status === 'closed' || day6Win.status === 'teacher';
+  const lockedPanel = document.getElementById('cert-locked-panel');
+  const unlockedContent = document.getElementById('cert-unlocked-content');
+  const lockedDesc = document.getElementById('cert-locked-desc');
+
+  if (lockedPanel) lockedPanel.hidden = unlocked;
+  if (unlockedContent) unlockedContent.hidden = !unlocked;
+
+  if (!unlocked && lockedDesc) {
+    const day6Date = formatFullHebrewDate(parseLocalDate(CONFIG.dayDates[5]));
+    const openHourLabel = `${String(CONFIG.dailyOpenHour || 8).padStart(2, '0')}:00`;
+    lockedDesc.textContent = `המחולל ייפתח אוטומטית ב-${day6Date} בשעה ${openHourLabel} (היום האחרון לאתגר). בינתיים המשיכו לפתור חידות, לאסוף מדבקות ולצבור נקודות לכיתה!`;
+  }
+
+  updateCertificatePreview();
+}
+
 function renderPeakDaySection() {
   renderIdiomGameSection();
+  renderCertificateSection();
 }
 
 function renderScheduleList() {

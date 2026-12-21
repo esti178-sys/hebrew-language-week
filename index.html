@@ -504,6 +504,142 @@
       </div>
     </section>
 
+    <!-- מקטע 5: מחולל תעודת אלוף/ת העברית (נפתח ביום האחרון · יום 6, שני 28.12) -->
+    <section class="section section--peak" id="certificate-section" aria-labelledby="cert-section-title">
+      <div class="container">
+        <div class="section-head section-head--peak">
+          <div>
+            <span class="peak-kicker">🎓 יום 6 (שני, 28.12) · תעודה אישית</span>
+            <h2 class="section-head__title" id="cert-section-title">מחולל תעודת אלוף/ת העברית</h2>
+            <p class="section-head__desc">
+              ביום האחרון של אתגרי השבוע (שני, 28.12) נפתח מחולל התעודה האישית — הזינו את שמכם והורידו תעודה מעוצבת לשמירה או להדפסה!
+            </p>
+          </div>
+        </div>
+
+        <!-- מצב נעול עד יום 6 (שני, 28.12) -->
+        <div id="cert-locked-panel" class="peak-locked" hidden>
+          <div class="peak-locked__icon" aria-hidden="true">🔒</div>
+          <h3 class="peak-locked__title">מחולל התעודה ייפתח ביום האחרון (יום 6 · שני, 28.12)!</h3>
+          <p class="peak-locked__desc" id="cert-locked-desc">
+            המחולל ייפתח אוטומטית ביום שני, 28.12 בשעה 08:00. בינתיים — המשיכו לפתור חידות ולצבור נקודות לכיתה!
+          </p>
+        </div>
+
+        <!-- תוכן פתוח מיום 6 (שני, 28.12) ואילך -->
+        <div id="cert-unlocked-content" class="peak-content">
+          <div class="certificate-studio" id="certificate-studio">
+            <div class="certificate-studio__header">
+              <h3 class="certificate-studio__title">🎓 הפקת התעודה האישית שלך</h3>
+              <p class="certificate-studio__desc">
+                הזינו את שמכם, בחרו ניסוח מותאם והורידו תעודה אישית מעוצבת לשמירה או להדפסה.
+              </p>
+            </div>
+
+            <div class="certificate-studio__layout">
+              <!-- טופס התאמה אישית -->
+              <form class="cert-form" id="cert-form" novalidate>
+                <div class="form-field">
+                  <label for="student-name-input" class="form-label">שם התלמיד/ה</label>
+                  <input
+                    type="text"
+                    id="student-name-input"
+                    class="form-input"
+                    placeholder="לדוגמה: נועה לוי"
+                    maxlength="40"
+                    autocomplete="name"
+                  />
+                </div>
+
+                <div class="form-field">
+                  <label for="student-class-input" class="form-label">כיתה <span class="form-label__opt">(מתמלא אוטומטית מהבחירה למעלה)</span></label>
+                  <input
+                    type="text"
+                    id="student-class-input"
+                    class="form-input"
+                    placeholder="לדוגמה: ו'1"
+                    maxlength="14"
+                  />
+                </div>
+
+                <div class="form-field">
+                  <span class="form-label">ניסוח התעודה</span>
+                  <div class="gender-toggle" role="radiogroup" aria-label="בחירת לשון פנייה בתעודה">
+                    <label class="gender-option">
+                      <input type="radio" name="cert-gender" value="female" checked />
+                      <span>תלמידה (אלופת העברית)</span>
+                    </label>
+                    <label class="gender-option">
+                      <input type="radio" name="cert-gender" value="male" />
+                      <span>תלמיד (אלוף העברית)</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="cert-score-box">
+                  <span class="cert-score-box__label">ההישג שנצבר אוטומטית השבוע:</span>
+                  <strong class="cert-score-box__value" id="cert-form-score">0 מתוך 6 חידות · 0 נקודות לכיתה</strong>
+                </div>
+
+                <div class="cert-actions">
+                  <button type="button" id="download-png-btn" class="btn btn--primary">
+                    <span>⬇️ הורדה כתמונה (PNG)</span>
+                  </button>
+
+                  <button type="button" id="print-pdf-btn" class="btn btn--secondary">
+                    <span>🖨️ הדפסה / שמירה כ-PDF</span>
+                  </button>
+                </div>
+              </form>
+
+              <!-- תצוגה מקדימה של התעודה -->
+              <div class="cert-preview-wrap">
+                <article class="certificate" id="certificate-preview" aria-label="תצוגה מקדימה של תעודת אלוף או אלופת העברית">
+                  <div class="certificate__outer-frame">
+                    <div class="certificate__inner-frame">
+                      <div class="certificate__emblem">
+                        <img
+                          src="harel-logo.png"
+                          alt='סמל בית ספר הראל לוד'
+                          class="certificate__logo-img"
+                          id="cert-logo-img"
+                        />
+                      </div>
+
+                      <p class="certificate__kicker" id="cert-school-name">שבוע השפה העברית · בית ספר הראל</p>
+                      <h4 class="certificate__heading" id="cert-title-text">תעודת אלופת העברית</h4>
+                      <p class="certificate__intro" id="cert-awarded-text">מוענקת בזאת בהערכה רבה לתלמידה</p>
+
+                      <p class="certificate__name" id="cert-student-name">שמך יופיע כאן</p>
+                      <p class="certificate__class" id="cert-student-class" hidden></p>
+
+                      <p class="certificate__body" id="cert-body-text">
+                        על השתתפות פעילה ומעוררת השראה בשבוע השפה העברית,
+                        ועל פתרון 0 מתוך 6 חידות השבוע בסקרנות, ביצירתיות ובאהבת השפה.
+                      </p>
+
+                      <div class="certificate__rank" id="cert-rank-badge">משתתפת בשבוע השפה העברית</div>
+
+                      <div class="certificate__footer">
+                        <div class="certificate__sig">
+                          <span class="certificate__sig-line"></span>
+                          <span class="certificate__sig-label" id="cert-signature-label">צוות השפה העברית · בי"ס הראל</span>
+                        </div>
+                        <div class="certificate__sig">
+                          <span class="certificate__sig-value" id="cert-date-value"></span>
+                          <span class="certificate__sig-label">תאריך</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- תחתית העמוד + כפתור מוצנע למצב בדיקה למורה -->
@@ -844,6 +980,6 @@
   <!-- הודעת טוסט עדינה למשובים מהירים -->
   <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=20261221a"></script>
+  <script src="script.js?v=20261221b"></script>
 </body>
 </html>
