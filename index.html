@@ -45,7 +45,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="style.css?v=20261221b" />
+  <link rel="stylesheet" href="style.css?v=20261221c" />
 </head>
 <body>
   <!-- קנבס קונפטי לחגיגת פתרון נכון -->
@@ -54,7 +54,7 @@
   <!-- סרגל מצב התנסות לבדיקה (?preview=day1) — מוסתר בקישור הרגיל -->
   <div id="preview-banner" class="preview-banner" hidden role="status" aria-live="polite">
     <div class="container preview-banner__inner">
-      <span class="preview-banner__badge">🧪 קישור בדיקה · יום 1 (שלישי, 22.12) פתוח</span>
+      <span class="preview-banner__badge">🧪 קישור בדיקה · יום 1 פתוח לתרגול</span>
       <span>כך בדיוק ייראה האתר לתלמידים ביום הראשון! אפשר לבחור כיתה, להקליד שם ולפתור גם את חידת יום 1 וגם את שאלת הבונוס לבית (הניקוד מוצג כאן לתצוגה בלבד ואינו נשמר בתחרות האמיתית).</span>
     </div>
   </div>
@@ -95,7 +95,7 @@
       <div class="teacher-report__card">
         <div class="teacher-report__head">
           <div>
-            <h2 id="teacher-report-title" class="teacher-report__title">📊 דוח ניקוד אוטומטי לפי כיתות וימים</h2>
+            <h2 id="teacher-report-title" class="teacher-report__title">📊 דוח ניקוד אוטומטי לפי כיתות, ליגות וימים</h2>
             <p class="teacher-report__sub" id="teacher-sync-status">
               מצב סנכרון: מקומי (לחיבור ענן ודוח מייל יומי אוטומטי ראו קובץ TEACHER_CLOUD_SETUP.md)
             </p>
@@ -118,14 +118,15 @@
             <thead>
               <tr>
                 <th>כיתה</th>
+                <th>ליגה</th>
                 <th>תלמידים</th>
-                <th>יום 1 (ג')</th>
-                <th>יום 2 (ד')</th>
-                <th>יום 3 (ה')</th>
-                <th>יום 4 (ו')</th>
-                <th>יום 5 (א')</th>
-                <th>יום 6 (ב')</th>
-                <th>יום 7 (ג')</th>
+                <th>יום 1</th>
+                <th>יום 2</th>
+                <th>יום 3</th>
+                <th>יום 4</th>
+                <th>יום 5</th>
+                <th>יום 6</th>
+                <th>יום 7</th>
                 <th>סה"כ נקודות</th>
                 <th>מספר פתרונות</th>
                 <th>ממוצע לתלמיד</th>
@@ -338,6 +339,16 @@
           </div>
         </div>
 
+        <!-- בורר מסלול לפי חטיבה (מתעדכן אוטומטית עם בחירת הכיתה למעלה) -->
+        <div class="league-switcher" id="roadmap-league-switcher" role="group" aria-label="בחירת מסלול שכבות">
+          <button type="button" class="league-switch-btn is-active" data-league="junior" id="league-btn-junior">
+            🏫 מסלול כיתות ה'–ו' (שלישי 22.12 – שלישי 29.12)
+          </button>
+          <button type="button" class="league-switch-btn" data-league="senior" id="league-btn-senior">
+            🏫 מסלול כיתות ז'–ח' (חמישי 24.12 – חמישי 31.12)
+          </button>
+        </div>
+
         <div class="days-grid" id="days-grid" role="list">
           <!-- יאוכלס דינמית על ידי script.js -->
         </div>
@@ -435,13 +446,15 @@
             </div>
           </div>
 
-          <!-- סינון לפי שכבה (נוח במיוחד עם 13 כיתות!) -->
-          <div class="grade-filters" id="leaderboard-grade-filters" role="group" aria-label="סינון לוח התוצאות לפי שכבה">
-            <button type="button" class="grade-filter-btn is-active" data-grade="all">כל 13 הכיתות</button>
+          <!-- סינון לפי ליגה או שכבה -->
+          <div class="grade-filters" id="leaderboard-grade-filters" role="group" aria-label="סינון לוח התוצאות לפי ליגה או שכבה">
+            <button type="button" class="grade-filter-btn is-active" data-grade="junior">🏆 ליגת ה'–ו'</button>
+            <button type="button" class="grade-filter-btn" data-grade="senior">🏆 ליגת ז'–ח'</button>
             <button type="button" class="grade-filter-btn" data-grade="ה">שכבת ה'</button>
             <button type="button" class="grade-filter-btn" data-grade="ו">שכבת ו'</button>
             <button type="button" class="grade-filter-btn" data-grade="ז">שכבת ז'</button>
             <button type="button" class="grade-filter-btn" data-grade="ח">שכבת ח'</button>
+            <button type="button" class="grade-filter-btn" data-grade="all">כל 13 הכיתות</button>
           </div>
 
           <!-- פודיום 3 המקומות הראשונים -->
@@ -457,12 +470,12 @@
       </div>
     </section>
 
-    <!-- מקטע 4: משחק הניבים של יום 6 (שני, 28.12 — נפתח בנפרד מיום השיא) -->
+    <!-- מקטע 4: משחק הניבים של יום 6 (מתעדכן אוטומטית לפי המסלול: ה'–ו' או ז'–ח') -->
     <section class="section section--compact" id="idiom-day6-section" aria-labelledby="idiom-day6-title">
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="peak-kicker">🎮 משחק בונוס · יום 6 (שני, 28.12)</span>
+            <span class="peak-kicker" id="idiom-day6-kicker">🎮 משחק בונוס · יום 6 (שני, 28.12)</span>
             <h2 class="section-head__title" id="idiom-day6-title">משחק שידוך ניבים עבריים</h2>
             <p class="section-head__desc">
               משחק שפה קצר ומהנה שנפתח ביום השישי של שבוע השפה העברית — חברו בין כל ניב עברי לפירוש הנכון שלו!
@@ -470,16 +483,16 @@
           </div>
         </div>
 
-        <!-- מצב נעול של משחק הניבים עד יום 6 (שני, 28.12) -->
+        <!-- מצב נעול של משחק הניבים עד יום 6 -->
         <div id="idiom-locked-panel" class="peak-locked" hidden>
           <div class="peak-locked__icon" aria-hidden="true">🔒</div>
-          <h3 class="peak-locked__title">משחק שידוך הניבים ייפתח ביום 6 (שני, 28.12)!</h3>
+          <h3 class="peak-locked__title" id="idiom-locked-title">משחק שידוך הניבים ייפתח ביום 6!</h3>
           <p class="peak-locked__desc" id="idiom-locked-desc">
             המשחק ייפתח אוטומטית ביום השישי לשבוע השפה העברית. בינתיים המשיכו לפתור את החידות היומיות!
           </p>
         </div>
 
-        <!-- משחק הניבים פתוח (מיום 6 · שני 28.12 ואילך, או במצב בדיקה למורה) -->
+        <!-- משחק הניבים פתוח (ביום 6 או במצב בדיקה למורה) -->
         <div class="panel mini-game-panel" id="idiom-game-panel">
           <div class="mini-game__head">
             <div>
@@ -505,25 +518,25 @@
       </div>
     </section>
 
-    <!-- מקטע 5: מחולל תעודת אלוף/ת העברית (נפתח ביום השביעי · שלישי, 29.12) -->
+    <!-- מקטע 5: מחולל תעודת אלוף/ת העברית (נפתח ביום 7 לפי המסלול) -->
     <section class="section section--peak" id="certificate-section" aria-labelledby="cert-section-title">
       <div class="container">
         <div class="section-head section-head--peak">
           <div>
-            <span class="peak-kicker">🎓 יום 7 (שלישי, 29.12) · תעודה אישית</span>
+            <span class="peak-kicker" id="cert-section-kicker">🎓 יום 7 (שלישי, 29.12) · תעודה אישית</span>
             <h2 class="section-head__title" id="cert-section-title">מחולל תעודת אלוף/ת העברית</h2>
-            <p class="section-head__desc">
-              ביום השביעי של שבוע השפה (שלישי, 29.12) נפתח מחולל התעודה האישית — הזינו את שמכם והורידו תעודה מעוצבת לשמירה או להדפסה!
+            <p class="section-head__desc" id="cert-section-desc">
+              ביום השביעי של שבוע השפה נפתח מחולל התעודה האישית — הזינו את שמכם והורידו תעודה מעוצבת לשמירה או להדפסה!
             </p>
           </div>
         </div>
 
-        <!-- מצב נעול עד יום 7 (שלישי, 29.12) -->
+        <!-- מצב נעול עד יום 7 -->
         <div id="cert-locked-panel" class="peak-locked" hidden>
           <div class="peak-locked__icon" aria-hidden="true">🔒</div>
-          <h3 class="peak-locked__title">מחולל התעודה ייפתח ביום השביעי (שלישי, 29.12)!</h3>
+          <h3 class="peak-locked__title" id="cert-locked-title">מחולל התעודה ייפתח ביום השביעי!</h3>
           <p class="peak-locked__desc" id="cert-locked-desc">
-            המחולל ייפתח אוטומטית ביום שלישי, 29.12 בשעה 08:00. בינתיים — המשיכו לפתור חידות ולצבור נקודות לכיתה!
+            המחולל ייפתח אוטומטית ביום השביעי בשעה 08:00. בינתיים — המשיכו לפתור חידות ולצבור נקודות לכיתה!
           </p>
         </div>
 
@@ -918,6 +931,10 @@
         </div>
 
         <div class="board-overlay__controls">
+          <div class="tab-switch tab-switch--dark" id="board-league-switch" role="tablist" aria-label="בחירת ליגה בהקרנה">
+            <button type="button" id="board-league-junior" class="tab-switch__btn is-active">ליגת ה'–ו'</button>
+            <button type="button" id="board-league-senior" class="tab-switch__btn">ליגת ז'–ח'</button>
+          </div>
           <div class="tab-switch tab-switch--dark" role="tablist" aria-label="תצוגת לוח בהקרנה">
             <button type="button" id="board-tab-today" class="tab-switch__btn is-active">ניקוד היום</button>
             <button type="button" id="board-tab-weekly" class="tab-switch__btn">מצטבר שבועי</button>
@@ -930,6 +947,7 @@
 
       <div class="board-podium" id="board-podium"></div>
       <div class="board-grid" id="board-grid"></div>
+      <div class="board-ticker" id="board-ticker" hidden></div>
     </div>
   </div>
 
@@ -958,7 +976,7 @@
           <img src="harel-logo.png" alt='סמל בית ספר הראל לוד' class="qr-poster-card__logo" />
           <span class="qr-poster-card__kicker">בית ספר הראל לוד · כיתות ה'–ח'</span>
           <h4 class="qr-poster-card__title">שבוע השפה העברית</h4>
-          <p class="qr-poster-card__sub">22.12 – 29.12 · 7 חידות יומיות · שאלות בונוס לבית · אליפות 13 הכיתות!</p>
+          <p class="qr-poster-card__sub">ה'–ו': 22.12–29.12 · ז'–ח': 24.12–31.12 · 7 חידות יומיות · אליפות הליגות!</p>
 
           <div class="qr-poster-card__code" id="qr-svg-container" aria-label="קוד QR לסריקה לאתר שבוע השפה העברית">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h41v41H0z"/><path stroke="#0e2a47" d="M4 4.5h7m1 0h1m1 0h1m2 0h3m2 0h1m3 0h3m1 0h7M4 5.5h1m5 0h1m3 0h1m1 0h3m1 0h1m1 0h2m2 0h1m3 0h1m5 0h1M4 6.5h1m1 0h3m1 0h1m2 0h1m1 0h1m2 0h1m2 0h5m1 0h1m2 0h1m1 0h3m1 0h1M4 7.5h1m1 0h3m1 0h1m1 0h1m2 0h1m4 0h2m4 0h2m2 0h1m1 0h3m1 0h1M4 8.5h1m1 0h3m1 0h1m1 0h1m2 0h1m4 0h2m1 0h1m3 0h1m2 0h1m1 0h3m1 0h1M4 9.5h1m5 0h1m1 0h1m3 0h1m2 0h1m2 0h1m1 0h3m3 0h1m5 0h1M4 10.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M12 11.5h1m1 0h1m1 0h1m1 0h1m2 0h5m2 0h1M4 12.5h1m3 0h1m1 0h4m2 0h1m2 0h1m1 0h1m2 0h2m3 0h5m2 0h1M6 13.5h2m1 0h1m1 0h5m2 0h4m3 0h5m3 0h2M4 14.5h3m1 0h4m1 0h3m1 0h3m2 0h1m2 0h1m1 0h2m4 0h1m1 0h1M5 15.5h1m1 0h2m2 0h1m1 0h1m1 0h3m1 0h2m2 0h3m1 0h1m1 0h1m6 0h1M5 16.5h3m2 0h3m1 0h1m2 0h1m1 0h2m3 0h5m1 0h1m1 0h2m1 0h2M7 17.5h2m2 0h2m1 0h1m1 0h3m3 0h6m1 0h1m1 0h1m2 0h1M5 18.5h2m3 0h2m2 0h1m2 0h3m1 0h2m1 0h12M4 19.5h1m4 0h1m3 0h3m1 0h5m1 0h5m1 0h2M5 20.5h2m3 0h2m1 0h3m1 0h2m2 0h1m2 0h2m2 0h1m1 0h1m1 0h1m2 0h1M6 21.5h4m1 0h1m3 0h1m1 0h4m1 0h1m1 0h1m2 0h1m1 0h1m3 0h3M7 22.5h2m1 0h1m2 0h1m2 0h2m1 0h3m2 0h1m2 0h1m1 0h3m1 0h1m1 0h1M7 23.5h1m1 0h1m1 0h2m2 0h4m2 0h3m1 0h1m1 0h2m1 0h2m3 0h1M4 24.5h1m1 0h1m3 0h1m2 0h2m1 0h1m1 0h2m2 0h5m1 0h1m1 0h1m1 0h2m2 0h1M4 25.5h1m1 0h2m1 0h1m2 0h2m1 0h2m3 0h2m2 0h2m1 0h1m1 0h1m1 0h1m1 0h3M7 26.5h1m1 0h2m2 0h1m3 0h2m1 0h2m2 0h2m1 0h3m2 0h1m2 0h1M8 27.5h1m3 0h2m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m1 0h3m5 0h2M4 28.5h3m1 0h4m4 0h2m1 0h1m1 0h1m3 0h2m1 0h6m1 0h2M12 29.5h1m1 0h4m1 0h1m1 0h1m4 0h3m3 0h1m1 0h2M4 30.5h7m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h2m2 0h1m1 0h1m1 0h2m1 0h1M4 31.5h1m5 0h1m2 0h2m5 0h1m4 0h1m2 0h1m3 0h1M4 32.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m2 0h1m3 0h3m1 0h6m1 0h1M4 33.5h1m1 0h3m1 0h1m3 0h1m1 0h2m4 0h1m4 0h1m2 0h5M4 34.5h1m1 0h3m1 0h1m7 0h2m1 0h2m1 0h1m1 0h2m1 0h4m1 0h1M4 35.5h1m5 0h1m2 0h1m2 0h1m1 0h5m1 0h2m2 0h2m3 0h1M4 36.5h7m1 0h1m1 0h1m6 0h1m1 0h1m1 0h4m7 0h1"/></svg>
@@ -981,6 +999,6 @@
   <!-- הודעת טוסט עדינה למשובים מהירים -->
   <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=20261221c"></script>
+  <script src="script.js?v=20261221d"></script>
 </body>
 </html>

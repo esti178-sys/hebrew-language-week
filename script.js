@@ -64,21 +64,57 @@ const CONFIG = {
   // הדביקו כאן את כתובת ה-Web App מ-Google Apps Script (ראו TEACHER_CLOUD_SETUP.md):
   googleSheetWebhookUrl: '',
 
-  // --- 6. תאריך ושעת יום השיא (לטיימר הספירה לאחור · שעון ישראל) ---
+  // --- 6. תאריך ושעת יום השיא (ברירת מחדל ליגת ה'-ו' · שעון ישראל) ---
   peakDayDateTime: '2026-12-29T08:30:00+02:00',
 
-  // --- 7. תאריכי הפתיחה והסגירה של 7 ימי האתגר (נפתחים ב-08:00 ונסגרים באותו יום; מדלגים על שבת 26.12) ---
+  // --- 7. שתי ליגות נפרדות עם לוח זמנים מדורג (נפתחות ב-08:00 ונסגרות באותו יום; מדלגות על שבת 26.12) ---
+  leagues: {
+    junior: {
+      id: 'junior',
+      label: "כיתות ה'–ו'",
+      shortLabel: "ה'–ו'",
+      grades: ['ה', 'ו'],
+      peakDayDateTime: '2026-12-29T08:30:00+02:00',
+      dayDates: [
+        '2026-12-22', // יום 1 — שלישי 22.12 (פתוח 08:00–17:00 · בונוס 16:00–17:00)
+        '2026-12-23', // יום 2 — רביעי 23.12 (פתוח 08:00–17:00 · בונוס 16:00–17:00)
+        '2026-12-24', // יום 3 — חמישי 24.12 (פתוח 08:00–17:00 · בונוס 16:00–17:00)
+        '2026-12-25', // יום 4 — שישי 25.12 (פתוח 08:00–14:00 · בונוס 13:00–14:00)
+        '2026-12-27', // יום 5 — ראשון 27.12 (פתוח 08:00–17:00 · בונוס 16:00–17:00)
+        '2026-12-28', // יום 6 — שני 28.12 (פתוח 08:00–17:00 · בונוס 16:00–17:00 + משחק הניבים)
+        '2026-12-29', // יום 7 — שלישי 29.12 (משימת בוקר בלבד 08:00–13:00 + מחולל התעודה!)
+      ],
+    },
+    senior: {
+      id: 'senior',
+      label: "כיתות ז'–ח'",
+      shortLabel: "ז'–ח'",
+      grades: ['ז', 'ח'],
+      peakDayDateTime: '2026-12-31T08:30:00+02:00',
+      dayDates: [
+        '2026-12-24', // יום 1 — חמישי 24.12 (פתוח 08:00–17:00 · בונוס 16:00–17:00)
+        '2026-12-25', // יום 2 — שישי 25.12 (פתוח 08:00–14:00 · בונוס 13:00–14:00)
+        '2026-12-27', // יום 3 — ראשון 27.12 (פתוח 08:00–17:00 · בונוס 16:00–17:00)
+        '2026-12-28', // יום 4 — שני 28.12 (פתוח 08:00–17:00 · בונוס 16:00–17:00)
+        '2026-12-29', // יום 5 — שלישי 29.12 (פתוח 08:00–17:00 · בונוס 16:00–17:00)
+        '2026-12-30', // יום 6 — רביעי 30.12 (פתוח 08:00–17:00 · בונוס 16:00–17:00 + משחק הניבים)
+        '2026-12-31', // יום 7 — חמישי 31.12 (משימת בוקר בלבד 08:00–13:00 + מחולל התעודה!)
+      ],
+    },
+  },
+
+  // שמור לתאימות לאחור (ברירת מחדל ליגת ה'-ו')
   dayDates: [
-    '2026-12-22', // יום 1 — שלישי 22.12 (פתוח 08:00–17:00 · בונוס 16:00–17:00)
-    '2026-12-23', // יום 2 — רביעי 23.12 (פתוח 08:00–17:00 · בונוס 16:00–17:00)
-    '2026-12-24', // יום 3 — חמישי 24.12 (פתוח 08:00–17:00 · בונוס 16:00–17:00)
-    '2026-12-25', // יום 4 — שישי 25.12 (פתוח 08:00–14:00 · בונוס 13:00–14:00)
-    '2026-12-27', // יום 5 — ראשון 27.12 (פתוח 08:00–17:00 · בונוס 16:00–17:00)
-    '2026-12-28', // יום 6 — שני 28.12 (פתוח 08:00–17:00 · בונוס 16:00–17:00 + משחק הניבים)
-    '2026-12-29', // יום 7 — שלישי 29.12 (משימת בוקר בלבד 08:00–13:00 + מחולל התעודה!)
+    '2026-12-22',
+    '2026-12-23',
+    '2026-12-24',
+    '2026-12-25',
+    '2026-12-27',
+    '2026-12-28',
+    '2026-12-29',
   ],
 
-  // --- 8. מערך 6 החידות היומיות של בית ספר הראל (כולל איורי SVG מונפשים מובנים) ---
+  // --- 8. מערך 7 החידות היומיות של בית ספר הראל (כולל איורי SVG מונפשים מובנים) ---
   riddles: [
     {
       id: 1,
@@ -934,11 +970,13 @@ const state = {
   // מיפוי riddleId -> { points, className, solvedAt } עבור חידות הבונוס לבית (+10 נק')
   solvedBonusMeta: {},
   selectedClass: '',
-  // מיפוי className -> { total, solves, byDay: {1..6}, solvesByDay: {1..6} }
+  activeLeague: 'junior', // 'junior' (ה'-ו') | 'senior' (ז'-ח')
+  // מיפוי className -> { total, solves, byDay: {1..7}, solvesByDay: {1..7} }
   classScores: {},
   leaderboardTab: 'today', // 'today' | 'weekly'
   boardTab: 'today', // 'today' | 'weekly'
-  leaderboardGradeFilter: 'all', // 'all' | 'ה' | 'ו' | 'ז' | 'ח'
+  boardLeague: 'junior', // 'junior' | 'senior'
+  leaderboardGradeFilter: 'junior', // 'junior' | 'senior' | 'all' | 'ה' | 'ו' | 'ז' | 'ח'
   teacherMode: false,
   teacherReportOpen: false,
   activeRiddleId: null,
@@ -1040,25 +1078,83 @@ const IS_DIRECT_BOARD =
   URL_PARAMS.get('board') === 'true' ||
   URL_PARAMS.get('mode') === 'board';
 const BOARD_PINNED_TAB = URL_PARAMS.get('tab') || '';
+const BOARD_PINNED_LEAGUE = URL_PARAMS.get('league') || '';
 const PREVIEW_START_MS = Date.now();
 let boardAutoRotateInterval = null;
+let boardSlideIndex = 0;
 
-// --- עזרי תאריכים ושעון ישראל (Asia/Jerusalem) ---
+// --- עזרי תאריכים, ליגות ושעון ישראל (Asia/Jerusalem) ---
 
 function parseLocalDate(isoDateStr) {
   const [year, month, day] = isoDateStr.split('-').map(Number);
   return new Date(year, month - 1, day, 0, 0, 0, 0);
 }
 
+function isFridayIsoDate(isoDateStr) {
+  if (!isoDateStr) return false;
+  return parseLocalDate(isoDateStr).getDay() === 5;
+}
+
+function getLeagueForClass(cls) {
+  if (!cls) return null;
+  const grade = String(cls).trim().charAt(0);
+  if (grade === 'ז' || grade === 'ח') return 'senior';
+  if (grade === 'ה' || grade === 'ו') return 'junior';
+  return null;
+}
+
+function getActiveLeague() {
+  return getLeagueForClass(state.selectedClass) || state.activeLeague || 'junior';
+}
+
+function getLeagueConfig(leagueId = getActiveLeague()) {
+  if (leagueId === 'senior' && CONFIG.leagues?.senior) {
+    return CONFIG.leagues.senior;
+  }
+  return (
+    CONFIG.leagues?.junior || {
+      id: 'junior',
+      label: "כיתות ה'–ו'",
+      shortLabel: "ה'–ו'",
+      grades: ['ה', 'ו'],
+      peakDayDateTime: CONFIG.peakDayDateTime,
+      dayDates: CONFIG.dayDates,
+    }
+  );
+}
+
+function getLeagueDayDates(leagueId = getActiveLeague()) {
+  return getLeagueConfig(leagueId).dayDates;
+}
+
+function setActiveLeague(leagueId, fromUserClick = false) {
+  const normalized = leagueId === 'senior' ? 'senior' : 'junior';
+  const classLeague = getLeagueForClass(state.selectedClass);
+  if (fromUserClick && classLeague && classLeague !== normalized && !state.teacherMode) {
+    const myLeague = getLeagueConfig(classLeague);
+    showToast(
+      `אתם רשומים בכיתה ${state.selectedClass} (ליגת ${myLeague.shortLabel}). לצפייה בניקוד הליגה השנייה השתמשו בטבלת האליפות למטה! 🏆`
+    );
+    return;
+  }
+  state.activeLeague = normalized;
+  state.leaderboardGradeFilter = normalized;
+  initCountdown();
+  renderRoadmap();
+  renderLeaderboard();
+  renderPeakDaySection();
+}
+
 function getIsraelClock() {
-  if (IS_DAY1_PREVIEW && CONFIG.dayDates[0]) {
+  const previewDates = getLeagueDayDates(getActiveLeague());
+  if (IS_DAY1_PREVIEW && previewDates[0]) {
     const elapsedSec = Math.floor((Date.now() - PREVIEW_START_MS) / 1000) % 2700;
     const totalSeconds = 16 * 3600 + 15 * 60 + elapsedSec;
     const hour = Math.floor(totalSeconds / 3600);
     const minute = Math.floor((totalSeconds % 3600) / 60);
     const second = totalSeconds % 60;
     return {
-      isoDate: CONFIG.dayDates[0],
+      isoDate: previewDates[0],
       hour,
       minute,
       second,
@@ -1157,18 +1253,19 @@ function hasBonusRiddle(riddleId) {
   return Boolean(CONFIG.bonusRiddles?.[riddleId]);
 }
 
-function getDayWindowState(dayIndex) {
+function getDayWindowState(dayIndex, leagueId = getActiveLeague()) {
   const riddle = CONFIG.riddles[dayIndex];
-  const riddleId = riddle?.id || dayIndex + 1;
+  const dateStr = getLeagueDayDates(leagueId)[dayIndex];
+  const isFriday = Boolean(dateStr) && isFridayIsoDate(dateStr);
   const openHour = riddle?.openHour ?? CONFIG.dailyOpenHour ?? 8;
-  const closeHour = riddle?.closeHour ?? CONFIG.bonusRiddles?.[riddleId]?.endHour ?? 17;
+  // יום 7 נסגר ב-13:00; ימים 1–6 נסגרים אוטומטית עם סיום חידת הבונוס (14:00 בשישי, 17:00 בימי חול)
+  const closeHour = riddle?.closeHour ?? (isFriday ? 14 : 17);
   const windowLabel = formatHourRange(openHour, closeHour);
 
   if (state.teacherMode) {
     return { status: 'teacher', openHour, closeHour, windowLabel, secondsRemaining: 0 };
   }
 
-  const dateStr = CONFIG.dayDates[dayIndex];
   if (!dateStr) {
     return { status: 'upcoming', openHour, closeHour, windowLabel, secondsRemaining: 0 };
   }
@@ -1204,31 +1301,33 @@ function getDayWindowState(dayIndex) {
   return { status: 'closed', openHour, closeHour, windowLabel, secondsRemaining: 0 };
 }
 
-function isDayUnlocked(dayIndex) {
-  const status = getDayWindowState(dayIndex).status;
+function isDayUnlocked(dayIndex, leagueId = getActiveLeague()) {
+  const status = getDayWindowState(dayIndex, leagueId).status;
   return status === 'open' || status === 'teacher';
 }
 
-function isDayToday(dayIndex) {
-  const dateStr = CONFIG.dayDates[dayIndex];
+function isDayToday(dayIndex, leagueId = getActiveLeague()) {
+  const dateStr = getLeagueDayDates(leagueId)[dayIndex];
   if (!dateStr) return false;
   return getIsraelClock().isoDate === dateStr;
 }
 
-function getBonusWindowState(riddleId) {
+function getBonusWindowState(riddleId, leagueId = getActiveLeague()) {
   const bonus = CONFIG.bonusRiddles?.[riddleId];
   if (!bonus) {
     return { status: 'none', startHour: 0, endHour: 0, secondsRemaining: 0, windowLabel: '' };
   }
-  const startHour = bonus.startHour ?? 16;
-  const endHour = bonus.endHour ?? 17;
+  const dateStr = getLeagueDayDates(leagueId)[riddleId - 1];
+  const isFriday = Boolean(dateStr) && isFridayIsoDate(dateStr);
+  // בשישי (יום 4 לה'-ו', יום 2 לז'-ח'): 13:00–14:00; בשאר הימים: 16:00–17:00
+  const startHour = isFriday ? 13 : 16;
+  const endHour = isFriday ? 14 : 17;
   const windowLabel = formatHourRange(startHour, endHour);
 
   if (state.teacherMode) {
     return { status: 'teacher', startHour, endHour, secondsRemaining: 0, windowLabel };
   }
 
-  const dateStr = CONFIG.dayDates[riddleId - 1];
   const clock = getIsraelClock();
 
   if (!dateStr || clock.isoDate < dateStr) {
@@ -1261,15 +1360,16 @@ function getBonusWindowState(riddleId) {
   return { status: 'closed', startHour, endHour, secondsRemaining: 0, windowLabel };
 }
 
-// מחזיר את מזהה היום הנוכחי (1–6) לצורך לשונית "ניקוד היום"
-function getCurrentCompetitionDayId() {
+// מחזיר את מזהה היום הנוכחי (1–7) בליגה נתונה לצורך לשונית "ניקוד היום"
+function getCurrentCompetitionDayId(leagueId = getActiveLeague()) {
+  const dates = getLeagueDayDates(leagueId);
   for (let i = 0; i < CONFIG.riddles.length; i += 1) {
-    if (isDayToday(i)) return CONFIG.riddles[i].id;
+    if (isDayToday(i, leagueId)) return CONFIG.riddles[i].id;
   }
   const todayIso = getIsraelClock().isoDate;
   let lastOpen = 1;
   for (let i = 0; i < CONFIG.riddles.length; i += 1) {
-    if (todayIso >= CONFIG.dayDates[i]) {
+    if (dates[i] && todayIso >= dates[i]) {
       lastOpen = CONFIG.riddles[i].id;
     }
   }
@@ -2041,15 +2141,42 @@ function selectStudentClass(cls) {
   state.selectedClass = cls;
   state.certProfile.className = cls;
 
+  const newLeague = getLeagueForClass(cls);
+  if (newLeague) {
+    state.activeLeague = newLeague;
+    state.leaderboardGradeFilter = newLeague;
+  }
+
   const classInput = document.getElementById('student-class-input');
   if (classInput) classInput.value = cls;
 
   saveLocalState();
   renderClassPicker();
   renderModalClassChips();
+  initCountdown();
+  renderRoadmap();
   renderLeaderboard();
+  renderPeakDaySection();
   updateMascotSpeech();
   updateCertificatePreview();
+
+  // הגנה: אם תלמיד/ת ז'-ח' פתח/ה מודאל של יום שעדיין לא נפתח בליגה שלו/ה לפני בחירת כיתה
+  if (state.activeRiddleId && !state.teacherMode && newLeague) {
+    const activeDayWin = getDayWindowState(state.activeRiddleId - 1, newLeague);
+    if (activeDayWin.status !== 'open') {
+      const activeRiddle = CONFIG.riddles.find((r) => r.id === state.activeRiddleId);
+      const league = getLeagueConfig(newLeague);
+      const dateLabel = formatShortHebrewDate(getLeagueDayDates(newLeague)[state.activeRiddleId - 1]);
+      const openLabel = `${String(activeDayWin.openHour).padStart(2, '0')}:00`;
+      closeRiddleModal();
+      const msg =
+        activeDayWin.status === 'upcoming'
+          ? `נבחרה כיתה ${cls} (ליגת ${league.shortLabel})! ${activeRiddle?.dayLabel || 'האתגר'} ייפתח אצלכם ב-${dateLabel} בשעה ${openLabel} ⏳`
+          : `נבחרה כיתה ${cls} (ליגת ${league.shortLabel})! זמן המענה ל${activeRiddle?.dayLabel || 'אתגר זה'} כבר הסתיים.`;
+      showToast(msg);
+      return;
+    }
+  }
 
   const modalPrompt = document.getElementById('modal-class-prompt');
   if (modalPrompt && hasValidStudentName()) {
@@ -2097,7 +2224,8 @@ function renderProgressSummary() {
 // --- טיימר ספירה לאחור ---
 
 function initCountdown() {
-  const targetDate = new Date(CONFIG.peakDayDateTime);
+  const league = getLeagueConfig(getActiveLeague());
+  const targetDate = new Date(league.peakDayDateTime);
   const dateDisplay = document.getElementById('peak-date-display');
   const grid = document.getElementById('countdown-grid');
   const liveMsg = document.getElementById('countdown-live-msg');
@@ -2112,7 +2240,7 @@ function initCountdown() {
     const timeStr = `${String(targetDate.getHours()).padStart(2, '0')}:${String(
       targetDate.getMinutes()
     ).padStart(2, '0')}`;
-    dateDisplay.textContent = `יום השיא: ${formatFullHebrewDate(targetDate)} · שעה ${timeStr}`;
+    dateDisplay.textContent = `יום השיא (${league.shortLabel}): ${formatFullHebrewDate(targetDate)} · שעה ${timeStr}`;
   }
 
   function tick() {
@@ -2120,7 +2248,7 @@ function initCountdown() {
     if (Number.isNaN(diff) || diff <= 0) {
       if (grid) grid.hidden = true;
       if (liveMsg) liveMsg.hidden = false;
-      if (heading) heading.textContent = 'יום השיא בעיצומו!';
+      if (heading) heading.textContent = `יום השיא (${league.shortLabel}) בעיצומו!`;
       if (countdownInterval) {
         clearInterval(countdownInterval);
         countdownInterval = null;
@@ -2130,6 +2258,7 @@ function initCountdown() {
 
     if (grid) grid.hidden = false;
     if (liveMsg) liveMsg.hidden = true;
+    if (heading) heading.textContent = `הספירה לאחור ליום השיא (${league.shortLabel})`;
 
     const totalSeconds = Math.floor(diff / 1000);
     const days = Math.floor(totalSeconds / 86400);
@@ -2172,25 +2301,43 @@ function getArrowLeftSvg() {
 
 // --- רינדור מפת המסע של 7 הימים ---
 
+function renderLeagueSwitcher() {
+  const activeLeague = getActiveLeague();
+  const juniorBtn = document.getElementById('league-btn-junior');
+  const seniorBtn = document.getElementById('league-btn-senior');
+  if (juniorBtn) {
+    juniorBtn.classList.toggle('is-active', activeLeague === 'junior');
+    juniorBtn.setAttribute('aria-pressed', String(activeLeague === 'junior'));
+  }
+  if (seniorBtn) {
+    seniorBtn.classList.toggle('is-active', activeLeague === 'senior');
+    seniorBtn.setAttribute('aria-pressed', String(activeLeague === 'senior'));
+  }
+}
+
 function renderRoadmap() {
   const grid = document.getElementById('days-grid');
   if (!grid) return;
   grid.innerHTML = '';
 
+  renderLeagueSwitcher();
+
+  const activeLeague = getActiveLeague();
+  const leagueDates = getLeagueDayDates(activeLeague);
   const openHourLabel = `${String(CONFIG.dailyOpenHour || 8).padStart(2, '0')}:00`;
 
   CONFIG.riddles.forEach((riddle, index) => {
-    const dayWin = getDayWindowState(index);
+    const dayWin = getDayWindowState(index, activeLeague);
     const isClosed = dayWin.status === 'closed';
     const isUpcoming = dayWin.status === 'upcoming';
     const closeHourLabel = `${String(dayWin.closeHour).padStart(2, '0')}:00`;
-    const today = isDayToday(index);
+    const today = isDayToday(index, activeLeague);
     const solvedEntry = state.solvedMeta[riddle.id];
     const solved = Boolean(solvedEntry);
     const hasBonus = hasBonusRiddle(riddle.id);
     const bonusSolved = hasBonus && Boolean(state.solvedBonusMeta[riddle.id]);
-    const bonusWindow = getBonusWindowState(riddle.id);
-    const dateLabel = formatShortHebrewDate(CONFIG.dayDates[index]);
+    const bonusWindow = getBonusWindowState(riddle.id, activeLeague);
+    const dateLabel = formatShortHebrewDate(leagueDates[index]);
     const isFinale = index === CONFIG.riddles.length - 1 && CONFIG.riddles.length % 3 === 1;
 
     const card = document.createElement('button');
@@ -2324,9 +2471,10 @@ function renderRoadmap() {
 }
 
 function getTargetTodayRiddle() {
+  const activeLeague = getActiveLeague();
   // 1. אם היום הוא אחד מ-7 ימי התחרות והוא פתוח כעת — מחזירים אותו
   for (let i = 0; i < CONFIG.riddles.length; i += 1) {
-    if (isDayToday(i) && isDayUnlocked(i)) {
+    if (isDayToday(i, activeLeague) && isDayUnlocked(i, activeLeague)) {
       return CONFIG.riddles[i];
     }
   }
@@ -2339,8 +2487,9 @@ function getTargetTodayRiddle() {
 }
 
 function getNextUpcomingDayIndex() {
+  const activeLeague = getActiveLeague();
   for (let i = 0; i < CONFIG.riddles.length; i += 1) {
-    if (getDayWindowState(i).status === 'upcoming') {
+    if (getDayWindowState(i, activeLeague).status === 'upcoming') {
       return i;
     }
   }
@@ -2351,31 +2500,34 @@ function renderHeroTodayButton() {
   const btn = document.getElementById('hero-today-challenge-btn');
   if (!btn) return;
 
+  const activeLeague = getActiveLeague();
+  const league = getLeagueConfig(activeLeague);
+  const leagueDates = getLeagueDayDates(activeLeague);
   const openHourLabel = `${String(CONFIG.dailyOpenHour || 8).padStart(2, '0')}:00`;
   const target = getTargetTodayRiddle();
   if (!target) {
     const nextIdx = getNextUpcomingDayIndex();
     btn.classList.add('hero-today-btn--upcoming');
     if (nextIdx === 0) {
-      const firstDate = formatShortHebrewDate(CONFIG.dayDates[0]);
-      btn.textContent = `🗓️ האתגר הראשון ייפתח ב-${firstDate} בשעה ${openHourLabel} · למפת המסע ↓`;
+      const firstDate = formatShortHebrewDate(leagueDates[0]);
+      btn.textContent = `🗓️ מסלול ${league.shortLabel}: האתגר הראשון ייפתח ב-${firstDate} בשעה ${openHourLabel} · למפת המסע ↓`;
     } else if (nextIdx > 0) {
       const nextRiddle = CONFIG.riddles[nextIdx];
-      const nextDate = formatShortHebrewDate(CONFIG.dayDates[nextIdx]);
-      btn.textContent = `⏳ האתגר הבא (${nextRiddle.dayLabel}) ייפתח ב-${nextDate} בשעה ${openHourLabel} · למפת המסע ↓`;
+      const nextDate = formatShortHebrewDate(leagueDates[nextIdx]);
+      btn.textContent = `⏳ מסלול ${league.shortLabel}: האתגר הבא (${nextRiddle.dayLabel}) ייפתח ב-${nextDate} ב-${openHourLabel} ↓`;
     } else {
-      btn.textContent = '🎓 כל 7 חידות השבוע הסתיימו — להפקת התעודה האישית ↓';
+      btn.textContent = `🎓 מסלול ${league.shortLabel}: כל 7 החידות הסתיימו — להפקת התעודה האישית ↓`;
     }
     return;
   }
 
   btn.classList.remove('hero-today-btn--upcoming');
-  const dayWin = getDayWindowState(target.id - 1);
+  const dayWin = getDayWindowState(target.id - 1, activeLeague);
   const closeHourLabel = `${String(dayWin.closeHour).padStart(2, '0')}:00`;
   const isSolved = Boolean(state.solvedMeta[target.id]);
   const hasBonus = hasBonusRiddle(target.id);
   const bonusSolved = hasBonus && Boolean(state.solvedBonusMeta[target.id]);
-  const bonusWindow = getBonusWindowState(target.id);
+  const bonusWindow = getBonusWindowState(target.id, activeLeague);
 
   if (isSolved && hasBonus && !bonusSolved && bonusWindow.status === 'open') {
     btn.textContent = `🏠 שאלת בונוס לבית פתוחה עכשיו! (${target.dayLabel} · +${CONFIG.bonusPoints} נק') ←`;
@@ -2389,17 +2541,20 @@ function renderHeroTodayButton() {
 }
 
 function handleHeroTodayClick() {
+  const activeLeague = getActiveLeague();
+  const league = getLeagueConfig(activeLeague);
+  const leagueDates = getLeagueDayDates(activeLeague);
   const openHourLabel = `${String(CONFIG.dailyOpenHour || 8).padStart(2, '0')}:00`;
   const target = getTargetTodayRiddle();
   if (!target) {
     const nextIdx = getNextUpcomingDayIndex();
     if (nextIdx >= 0) {
       const nextRiddle = CONFIG.riddles[nextIdx];
-      const nextDate = formatShortHebrewDate(CONFIG.dayDates[nextIdx]);
+      const nextDate = formatShortHebrewDate(leagueDates[nextIdx]);
       const roadmap = document.getElementById('roadmap-section');
       if (roadmap) roadmap.scrollIntoView({ behavior: 'smooth', block: 'start' });
       const label = nextIdx === 0 ? 'האתגר הראשון' : `אתגר ${nextRiddle.dayLabel}`;
-      showToast(`${label} ייפתח אוטומטית בתאריך ${nextDate} בשעה ${openHourLabel} — בינתיים בחרו כיתה והתכוננו! ⏳`);
+      showToast(`במסלול ${league.label}, ${label} ייפתח ב-${nextDate} בשעה ${openHourLabel} — בינתיים בחרו כיתה והתכוננו! ⏳`);
     } else {
       const cert = document.getElementById('certificate-section');
       if (cert) cert.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2411,7 +2566,7 @@ function handleHeroTodayClick() {
     hasBonusRiddle(target.id) &&
     Boolean(state.solvedMeta[target.id]) &&
     !state.solvedBonusMeta[target.id] &&
-    getBonusWindowState(target.id).status === 'open';
+    getBonusWindowState(target.id, activeLeague).status === 'open';
   openRiddleModal(target.id, openBonusDirect ? 'bonus' : 'story');
 }
 
@@ -2489,18 +2644,24 @@ function formatSolvesCount(count) {
 }
 
 function getSortedClassStandings(mode, gradeFilter = 'all') {
-  const activeDayId = getCurrentCompetitionDayId();
-
   return CONFIG.classes
-    .filter((cls) => gradeFilter === 'all' || cls.startsWith(gradeFilter))
+    .filter((cls) => {
+      if (gradeFilter === 'all') return true;
+      if (gradeFilter === 'junior' || gradeFilter === 'senior') {
+        return getLeagueForClass(cls) === gradeFilter;
+      }
+      return cls.startsWith(gradeFilter);
+    })
     .map((cls) => {
+      const leagueId = getLeagueForClass(cls) || 'junior';
+      const activeDayId = getCurrentCompetitionDayId(leagueId);
       const entry = state.classScores[cls] || createEmptyClassRecord();
       const rawScore = mode === 'today' ? Number(entry.byDay?.[activeDayId]) || 0 : Number(entry.total) || 0;
       const solves =
         mode === 'today' ? Number(entry.solvesByDay?.[activeDayId]) || 0 : Number(entry.solves) || 0;
       const classSize = getClassSize(cls);
       const avgScore = rawScore / classSize;
-      return { className: cls, score: avgScore, avgScore, rawScore, solves, classSize };
+      return { className: cls, leagueId, score: avgScore, avgScore, rawScore, solves, classSize };
     })
     .sort(
       (a, b) =>
@@ -2511,6 +2672,12 @@ function getSortedClassStandings(mode, gradeFilter = 'all') {
     );
 }
 
+function getDisplayLeagueForFilter(filter) {
+  if (filter === 'junior' || filter === 'ה' || filter === 'ו') return 'junior';
+  if (filter === 'senior' || filter === 'ז' || filter === 'ח') return 'senior';
+  return getActiveLeague();
+}
+
 function renderLeaderboard() {
   const podiumEl = document.getElementById('podium-grid');
   const listEl = document.getElementById('rankings-list');
@@ -2518,10 +2685,12 @@ function renderLeaderboard() {
   const weeklyTabBtn = document.getElementById('tab-weekly-scores');
   if (!podiumEl || !listEl) return;
 
-  const activeDayId = getCurrentCompetitionDayId();
+  const displayLeague = getDisplayLeagueForFilter(state.leaderboardGradeFilter);
+  const activeDayId = getCurrentCompetitionDayId(displayLeague);
   const activeDayLabel = CONFIG.riddles.find((r) => r.id === activeDayId)?.dayLabel || 'יום 1';
   if (todayTabBtn) {
-    todayTabBtn.textContent = `ניקוד היום (${activeDayLabel})`;
+    todayTabBtn.textContent =
+      state.leaderboardGradeFilter === 'all' ? 'ניקוד היום' : `ניקוד היום (${activeDayLabel})`;
     todayTabBtn.classList.toggle('is-active', state.leaderboardTab === 'today');
     todayTabBtn.setAttribute('aria-selected', String(state.leaderboardTab === 'today'));
   }
@@ -2577,7 +2746,81 @@ function renderLeaderboard() {
   });
 }
 
-// --- 📺 מסך הקרנה ללוח / טלוויזיה במסדרון (מתעדכן חי מ-Firebase) ---
+// --- 📺 מסך הקרנה ללוח / טלוויזיה במסדרון (מתעדכן חי מ-Firebase ומחלק אוטומטית בין 2 הליגות) ---
+
+function getBoardSchedulePlan() {
+  const todayIso = getIsraelClock().isoDate;
+  const seniorStart = CONFIG.leagues.senior.dayDates[0]; // 2026-12-24
+  const juniorEnd = CONFIG.leagues.junior.dayDates[6]; // 2026-12-29
+
+  if (BOARD_PINNED_LEAGUE === 'junior' || BOARD_PINNED_LEAGUE === 'senior') {
+    const tabList = BOARD_PINNED_TAB ? [BOARD_PINNED_TAB === 'weekly' ? 'weekly' : 'today'] : ['today', 'weekly'];
+    return {
+      slides: tabList.map((tab) => ({ league: BOARD_PINNED_LEAGUE, tab })),
+      ticker: '',
+      seniorActive: true,
+    };
+  }
+
+  if (todayIso < seniorStart) {
+    // שלישי–רביעי 22.12–23.12 (ולפני הפתיחה): מציגים רק את ליגת ה'–ו' בלי כיתות עם 0 נקודות!
+    const tabList = BOARD_PINNED_TAB ? [BOARD_PINNED_TAB === 'weekly' ? 'weekly' : 'today'] : ['today', 'weekly'];
+    return {
+      slides: tabList.map((tab) => ({ league: 'junior', tab })),
+      ticker: "📣 ליגת כיתות ז'–ח' יוצאת לדרך ביום חמישי 24.12 בשעה 08:00!",
+      seniorActive: false,
+    };
+  }
+
+  if (todayIso <= juniorEnd) {
+    // חמישי 24.12 – שלישי 29.12: שתי הליגות פעילות במקביל — המסך מתחלף אוטומטית ביניהן!
+    const slides = BOARD_PINNED_TAB
+      ? [
+          { league: 'junior', tab: BOARD_PINNED_TAB === 'weekly' ? 'weekly' : 'today' },
+          { league: 'senior', tab: BOARD_PINNED_TAB === 'weekly' ? 'weekly' : 'today' },
+        ]
+      : [
+          { league: 'junior', tab: 'today' },
+          { league: 'junior', tab: 'weekly' },
+          { league: 'senior', tab: 'today' },
+          { league: 'senior', tab: 'weekly' },
+        ];
+    return {
+      slides,
+      ticker: "🔄 המסך מתחלף אוטומטית בין ליגת ה'–ו' (22.12–29.12) לליגת ז'–ח' (24.12–31.12)",
+      seniorActive: true,
+    };
+  }
+
+  const seniorEnd = CONFIG.leagues.senior.dayDates[6]; // 2026-12-31
+  if (todayIso > seniorEnd) {
+    return {
+      slides: [
+        { league: 'junior', tab: 'weekly', finalLabel: true },
+        { league: 'senior', tab: 'weekly', finalLabel: true },
+      ],
+      ticker: "🏆 שבוע השפה העברית הסתיים בהצלחה! תוצאות סופיות של שתי הליגות 🎉",
+      seniorActive: true,
+    };
+  }
+
+  // רביעי–חמישי 30.12–31.12: ליגת ה'–ו' סיימה (תוצאות סופיות) וליגת ז'–ח' במרוץ הסיום!
+  const slides = BOARD_PINNED_TAB
+    ? [
+        { league: 'senior', tab: BOARD_PINNED_TAB === 'weekly' ? 'weekly' : 'today' },
+        { league: 'junior', tab: 'weekly', finalLabel: true },
+      ]
+    : [
+        { league: 'senior', tab: 'today' },
+        { league: 'senior', tab: 'weekly' },
+        { league: 'junior', tab: 'weekly', finalLabel: true },
+      ];
+  return {
+    slides,
+    ticker: "🎉 ליגת ה'–ו' השלימה את 7 ימי האתגר · ליגת ז'–ח' במרוץ אל קו הסיום!",
+    seniorActive: true,
+  };
+}
 
 function renderBoardMode() {
   const overlay = document.getElementById('board-mode-overlay');
@@ -2585,12 +2828,37 @@ function renderBoardMode() {
 
   const podiumEl = document.getElementById('board-podium');
   const gridEl = document.getElementById('board-grid');
+  const titleEl = document.getElementById('board-mode-title');
+  const tickerEl = document.getElementById('board-ticker');
   const todayBtn = document.getElementById('board-tab-today');
   const weeklyBtn = document.getElementById('board-tab-weekly');
+  const juniorBtn = document.getElementById('board-league-junior');
+  const seniorBtn = document.getElementById('board-league-senior');
+  const leagueSwitch = document.getElementById('board-league-switch');
   if (!podiumEl || !gridEl) return;
 
-  const activeDayId = getCurrentCompetitionDayId();
+  const plan = getBoardSchedulePlan();
+  const leagueId = state.boardLeague === 'senior' ? 'senior' : 'junior';
+  const league = getLeagueConfig(leagueId);
+  const activeDayId = getCurrentCompetitionDayId(leagueId);
   const activeDayLabel = CONFIG.riddles.find((r) => r.id === activeDayId)?.dayLabel || 'יום 1';
+  const leagueEnded = getIsraelClock().isoDate > league.dayDates[6];
+
+  if (titleEl) {
+    if (leagueEnded) {
+      titleEl.textContent = `🏆 ליגת ${league.label} · תוצאות סופיות!`;
+    } else if (state.boardTab === 'today') {
+      titleEl.textContent = `🏆 ליגת ${league.label} · ניקוד היום (${activeDayLabel})`;
+    } else {
+      titleEl.textContent = `🏆 ליגת ${league.label} · מצטבר שבועי`;
+    }
+  }
+
+  if (leagueSwitch) {
+    leagueSwitch.hidden = IS_DIRECT_BOARD && !plan.seniorActive;
+  }
+  if (juniorBtn) juniorBtn.classList.toggle('is-active', leagueId === 'junior');
+  if (seniorBtn) seniorBtn.classList.toggle('is-active', leagueId === 'senior');
 
   if (todayBtn) {
     todayBtn.textContent = `ניקוד היום (${activeDayLabel})`;
@@ -2600,7 +2868,16 @@ function renderBoardMode() {
     weeklyBtn.classList.toggle('is-active', state.boardTab === 'weekly');
   }
 
-  const standings = getSortedClassStandings(state.boardTab, 'all');
+  if (tickerEl) {
+    if (plan.ticker) {
+      tickerEl.textContent = plan.ticker;
+      tickerEl.hidden = false;
+    } else {
+      tickerEl.hidden = true;
+    }
+  }
+
+  const standings = getSortedClassStandings(state.boardTab, leagueId);
   const maxAvg = Math.max(1, standings[0]?.avgScore || 0);
   const medals = ['🥇', '🥈', '🥉'];
 
@@ -2618,6 +2895,7 @@ function renderBoardMode() {
   });
 
   gridEl.innerHTML = '';
+  gridEl.classList.toggle('board-grid--compact', standings.length <= 5);
   standings.forEach((item, idx) => {
     const widthPct = item.avgScore > 0 ? Math.max(8, Math.round((item.avgScore / maxAvg) * 100)) : 0;
     const row = document.createElement('div');
@@ -2639,11 +2917,17 @@ function renderBoardMode() {
 function openBoardMode() {
   const overlay = document.getElementById('board-mode-overlay');
   if (!overlay) return;
+
+  const plan = getBoardSchedulePlan();
+  boardSlideIndex = 0;
   if (IS_DIRECT_BOARD) {
-    state.boardTab = BOARD_PINNED_TAB === 'weekly' ? 'weekly' : 'today';
+    state.boardLeague = plan.slides[0]?.league || 'junior';
+    state.boardTab = plan.slides[0]?.tab || 'today';
   } else {
+    state.boardLeague = getDisplayLeagueForFilter(state.leaderboardGradeFilter);
     state.boardTab = state.leaderboardTab;
   }
+
   overlay.hidden = false;
   document.body.style.overflow = 'hidden';
   renderBoardMode();
@@ -2654,11 +2938,16 @@ function openBoardMode() {
     if (!IS_DIRECT_BOARD) closeBtn.focus();
   }
 
-  if (IS_DIRECT_BOARD && !BOARD_PINNED_TAB && !boardAutoRotateInterval) {
+  if (IS_DIRECT_BOARD && !boardAutoRotateInterval) {
     boardAutoRotateInterval = setInterval(() => {
-      state.boardTab = state.boardTab === 'today' ? 'weekly' : 'today';
+      const currentPlan = getBoardSchedulePlan();
+      if (!currentPlan.slides.length) return;
+      boardSlideIndex = (boardSlideIndex + 1) % currentPlan.slides.length;
+      const next = currentPlan.slides[boardSlideIndex];
+      state.boardLeague = next.league;
+      state.boardTab = next.tab;
       renderBoardMode();
-    }, 15000);
+    }, 12000);
   }
 }
 
@@ -2689,7 +2978,7 @@ function openRiddleModal(riddleId, initialTab = 'story') {
   const dayUpcoming = !state.teacherMode && dayWin.status === 'upcoming';
 
   if (dayUpcoming) {
-    const dateLabel = formatShortHebrewDate(CONFIG.dayDates[riddle.id - 1]);
+    const dateLabel = formatShortHebrewDate(getLeagueDayDates()[riddle.id - 1]);
     const openHourLabel = `${String(dayWin.openHour).padStart(2, '0')}:00`;
     showToast(`חידת ${riddle.dayLabel} תיפתח אוטומטית ב-${dateLabel} בשעה ${openHourLabel}. סבלנות! ⏳`);
     return;
@@ -2887,7 +3176,7 @@ function updateBonusStatusText(riddle, win, bonusSolvedEntry) {
   const countdownEl = document.getElementById('bonus-countdown-timer');
   const bonusTab = document.getElementById('modal-tab-bonus');
   const goBonusBtn = document.getElementById('modal-go-bonus-btn');
-  const dateLabel = formatShortHebrewDate(CONFIG.dayDates[riddle.id - 1]);
+  const dateLabel = formatShortHebrewDate(getLeagueDayDates()[riddle.id - 1]);
   const bonusPts = CONFIG.bonusPoints || 10;
   const bonusSolved = Boolean(bonusSolvedEntry);
 
@@ -2980,7 +3269,7 @@ function renderBonusPanel(riddle) {
   const bonusSolvedEntry = state.solvedBonusMeta[riddle.id];
   const bonusSolved = Boolean(bonusSolvedEntry);
   const win = getBonusWindowState(riddle.id);
-  const dateLabel = formatShortHebrewDate(CONFIG.dayDates[riddle.id - 1]);
+  const dateLabel = formatShortHebrewDate(getLeagueDayDates()[riddle.id - 1]);
   const bonusPts = CONFIG.bonusPoints || 10;
 
   updateBonusStatusText(riddle, win, bonusSolvedEntry);
@@ -3130,9 +3419,16 @@ function handleBonusOptionSelect(riddle, bonus, chosenIndex, clickedBtn) {
   const dykTextEl = document.getElementById('bonus-dyk-text');
   const modalClassPrompt = document.getElementById('modal-class-prompt');
 
-  const win = getBonusWindowState(riddle.id);
+  const effectiveLeague = getLeagueForClass(state.selectedClass) || getActiveLeague();
+  const win = getBonusWindowState(riddle.id, effectiveLeague);
   if (!state.teacherMode && win.status !== 'open') {
-    showToast('חלון הבונוס לבית הסתיים — נתראה בשאלת הבונוס של היום הבא! ⏳');
+    const league = getLeagueConfig(effectiveLeague);
+    const dateLabel = formatShortHebrewDate(getLeagueDayDates(effectiveLeague)[riddle.id - 1]);
+    showToast(
+      win.status === 'upcoming_day' || win.status === 'before'
+        ? `במסלול ${league.label}, שאלת הבונוס של ${riddle.dayLabel} נפתחת ב-${dateLabel} (${win.windowLabel}) ⏳`
+        : 'חלון הבונוס לבית הסתיים — נתראה בשאלת הבונוס של היום הבא! ⏳'
+    );
     renderBonusPanel(riddle);
     renderRoadmap();
     return;
@@ -3283,10 +3579,18 @@ function updateWhatsappShareButton(riddle, earnedPoints, className) {
 
 function handleOptionSelect(riddle, chosenIndex, clickedBtn) {
   if (state.solvedMeta[riddle.id]) return;
-  const dayWin = getDayWindowState(riddle.id - 1);
+  const effectiveLeague = getLeagueForClass(state.selectedClass) || getActiveLeague();
+  const dayWin = getDayWindowState(riddle.id - 1, effectiveLeague);
   if (!state.teacherMode && dayWin.status !== 'open') {
+    const league = getLeagueConfig(effectiveLeague);
+    const dateLabel = formatShortHebrewDate(getLeagueDayDates(effectiveLeague)[riddle.id - 1]);
+    const openLabel = `${String(dayWin.openHour).padStart(2, '0')}:00`;
     const closeLabel = `${String(dayWin.closeHour).padStart(2, '0')}:00`;
-    showToast(`זמן המענה לחידת ${riddle.dayLabel} הסתיים בשעה ${closeLabel} — נתראה באתגר הבא! ⏳`);
+    showToast(
+      dayWin.status === 'upcoming'
+        ? `במסלול ${league.label}, חידת ${riddle.dayLabel} נפתחת ב-${dateLabel} בשעה ${openLabel} — נתראה אז! ⏳`
+        : `זמן המענה לחידת ${riddle.dayLabel} הסתיים בשעה ${closeLabel} — נתראה באתגר הבא! ⏳`
+    );
     closeRiddleModal();
     renderRoadmap();
     return;
@@ -3503,29 +3807,34 @@ function handleMatchClick(side, pairId, clickedEl) {
 // --- משחק שידוך הניבים של יום 6 ---
 
 function renderIdiomGameSection() {
-  // משחק שידוך הניבים פתוח ביום השישי (אינדקס 5 = 28.12, 08:00–17:00)
-  const day6Win = getDayWindowState(5);
+  const leagueId = getActiveLeague();
+  const league = getLeagueConfig(leagueId);
+  const dates = getLeagueDayDates(leagueId);
+  const day6Win = getDayWindowState(5, leagueId);
   const unlocked = day6Win.status === 'open' || day6Win.status === 'teacher';
+  const kickerEl = document.getElementById('idiom-day6-kicker');
   const lockedPanel = document.getElementById('idiom-locked-panel');
   const gamePanel = document.getElementById('idiom-game-panel');
-  const lockedTitle = lockedPanel?.querySelector('.peak-locked__title');
+  const lockedTitle = document.getElementById('idiom-locked-title') || lockedPanel?.querySelector('.peak-locked__title');
   const lockedDesc = document.getElementById('idiom-locked-desc');
+  const shortDay6 = formatShortHebrewDate(dates[5]);
 
+  if (kickerEl) kickerEl.textContent = `🎮 משחק בונוס · יום 6 (${league.shortLabel}: ${shortDay6})`;
   if (lockedPanel) lockedPanel.hidden = unlocked;
   if (gamePanel) gamePanel.hidden = !unlocked;
 
   if (!unlocked) {
-    const day6Date = formatFullHebrewDate(parseLocalDate(CONFIG.dayDates[5]));
+    const day6Date = formatFullHebrewDate(parseLocalDate(dates[5]));
     if (day6Win.status === 'closed') {
-      if (lockedTitle) lockedTitle.textContent = 'משחק שידוך הניבים של יום 6 הסתיים! 🎉';
+      if (lockedTitle) lockedTitle.textContent = `משחק שידוך הניבים של יום 6 (${league.shortLabel}) הסתיים! 🎉`;
       if (lockedDesc) {
         lockedDesc.textContent =
           'תודה לכל מי ששיחקו ופיצחו את הניבים העבריים ביום השישי של שבוע השפה העברית!';
       }
     } else {
-      if (lockedTitle) lockedTitle.textContent = 'משחק שידוך הניבים ייפתח ביום 6 (שני, 28.12)!';
+      if (lockedTitle) lockedTitle.textContent = `משחק שידוך הניבים ייפתח ביום 6 (${shortDay6})!`;
       if (lockedDesc) {
-        lockedDesc.textContent = `המשחק ייפתח אוטומטית ב-${day6Date} בשעות ${day6Win.windowLabel} (יום 6 לאתגר). בינתיים המשיכו לפתור חידות ולצבור נקודות לכיתה!`;
+        lockedDesc.textContent = `במסלול ${league.label}, המשחק ייפתח אוטומטית ב-${day6Date} בשעות ${day6Win.windowLabel} (יום 6 לאתגר). בינתיים המשיכו לפתור חידות ולצבור נקודות לכיתה!`;
       }
     }
   }
@@ -3536,20 +3845,29 @@ function renderIdiomGameSection() {
 }
 
 function renderCertificateSection() {
-  const day7Win = getDayWindowState(6);
-  // מחולל התעודה נפתח ביום השביעי (שלישי, 29.12 ב-08:00) ונשאר זמין להורדה גם בהמשך היום ובערב
+  const leagueId = getActiveLeague();
+  const league = getLeagueConfig(leagueId);
+  const dates = getLeagueDayDates(leagueId);
+  const day7Win = getDayWindowState(6, leagueId);
   const unlocked = day7Win.status === 'open' || day7Win.status === 'closed' || day7Win.status === 'teacher';
+  const kickerEl = document.getElementById('cert-section-kicker');
+  const lockedTitle = document.getElementById('cert-locked-title');
   const lockedPanel = document.getElementById('cert-locked-panel');
   const unlockedContent = document.getElementById('cert-unlocked-content');
   const lockedDesc = document.getElementById('cert-locked-desc');
+  const shortDay7 = formatShortHebrewDate(dates[6]);
 
+  if (kickerEl) kickerEl.textContent = `🎓 יום 7 (${league.shortLabel}: ${shortDay7}) · תעודה אישית`;
   if (lockedPanel) lockedPanel.hidden = unlocked;
   if (unlockedContent) unlockedContent.hidden = !unlocked;
 
-  if (!unlocked && lockedDesc) {
-    const day7Date = formatFullHebrewDate(parseLocalDate(CONFIG.dayDates[6]));
+  if (!unlocked) {
+    const day7Date = formatFullHebrewDate(parseLocalDate(dates[6]));
     const openHourLabel = `${String(CONFIG.dailyOpenHour || 8).padStart(2, '0')}:00`;
-    lockedDesc.textContent = `המחולל ייפתח אוטומטית ב-${day7Date} בשעה ${openHourLabel} (היום השביעי של שבוע השפה). בינתיים המשיכו לפתור חידות, לאסוף מדבקות ולצבור נקודות לכיתה!`;
+    if (lockedTitle) lockedTitle.textContent = `מחולל התעודה ייפתח ביום השביעי (${shortDay7})!`;
+    if (lockedDesc) {
+      lockedDesc.textContent = `במסלול ${league.label}, המחולל ייפתח אוטומטית ב-${day7Date} בשעה ${openHourLabel}. בינתיים המשיכו לפתור חידות, לאסוף מדבקות ולצבור נקודות לכיתה!`;
+    }
   }
 
   updateCertificatePreview();
@@ -3934,20 +4252,24 @@ function renderTeacherReportTable() {
       const solves = Number(data.solves) || 0;
       const classSize = getClassSize(cls);
       const avgPerStudent = total / classSize;
-      return { cls, data, total, solves, classSize, avgPerStudent };
+      const leagueId = getLeagueForClass(cls) || 'junior';
+      const leagueLabel = getLeagueConfig(leagueId).shortLabel;
+      return { cls, leagueId, leagueLabel, data, total, solves, classSize, avgPerStudent };
     })
     .sort(
       (a, b) =>
+        a.leagueId.localeCompare(b.leagueId) ||
         b.avgPerStudent - a.avgPerStudent ||
         b.total - a.total ||
         b.solves - a.solves ||
         a.cls.localeCompare(b.cls, 'he')
     );
 
-  rows.forEach(({ cls, data, total, solves, classSize, avgPerStudent }) => {
+  rows.forEach(({ cls, leagueLabel, data, total, solves, classSize, avgPerStudent }) => {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td>כיתה ${cls}</td>
+      <td>${leagueLabel}</td>
       <td>${classSize}</td>
       <td>${data.byDay[1] || 0}</td>
       <td>${data.byDay[2] || 0}</td>
@@ -3967,14 +4289,15 @@ function renderTeacherReportTable() {
 function exportTeacherCsv() {
   const header = [
     'כיתה',
+    'ליגה',
     'תלמידים',
-    "יום 1 (ג')",
-    "יום 2 (ד')",
-    "יום 3 (ה')",
-    "יום 4 (ו')",
-    "יום 5 (א')",
-    "יום 6 (ב')",
-    "יום 7 (ג')",
+    'יום 1',
+    'יום 2',
+    'יום 3',
+    'יום 4',
+    'יום 5',
+    'יום 6',
+    'יום 7',
     'סה"כ נקודות',
     'מספר פתרונות',
     'ממוצע לתלמיד',
@@ -3988,20 +4311,24 @@ function exportTeacherCsv() {
       const solves = Number(data.solves) || 0;
       const classSize = getClassSize(cls);
       const avgPerStudent = total / classSize;
-      return { cls, data, total, solves, classSize, avgPerStudent };
+      const leagueId = getLeagueForClass(cls) || 'junior';
+      const leagueLabel = getLeagueConfig(leagueId).shortLabel;
+      return { cls, leagueId, leagueLabel, data, total, solves, classSize, avgPerStudent };
     })
     .sort(
       (a, b) =>
+        a.leagueId.localeCompare(b.leagueId) ||
         b.avgPerStudent - a.avgPerStudent ||
         b.total - a.total ||
         b.solves - a.solves ||
         a.cls.localeCompare(b.cls, 'he')
     );
 
-  rows.forEach(({ cls, data, total, solves, classSize, avgPerStudent }) => {
+  rows.forEach(({ cls, leagueLabel, data, total, solves, classSize, avgPerStudent }) => {
     lines.push(
       [
         `"כיתה ${cls}"`,
+        `"${leagueLabel}"`,
         classSize,
         data.byDay[1] || 0,
         data.byDay[2] || 0,
@@ -4031,22 +4358,20 @@ function exportTeacherCsv() {
 }
 
 async function copyDailySummaryForTeacher() {
-  const activeDayId = getCurrentCompetitionDayId();
-  const activeDayLabel = CONFIG.riddles.find((r) => r.id === activeDayId)?.dayLabel || 'יום 1';
-  const todayStandings = getSortedClassStandings('today');
-  const weeklyStandings = getSortedClassStandings('weekly');
+  const juniorWeekly = getSortedClassStandings('weekly', 'junior');
+  const seniorWeekly = getSortedClassStandings('weekly', 'senior');
 
   const lines = [
-    `🏆 סיכום ניקוד שבוע השפה העברית — דירוג לפי ממוצע לתלמיד (${activeDayLabel} · ${new Date().toLocaleDateString('he-IL')})`,
+    `🏆 סיכום ניקוד שבוע השפה העברית — דירוג לפי ממוצע לתלמיד (${new Date().toLocaleDateString('he-IL')})`,
     '',
-    `📌 מובילות היום (${activeDayLabel}):`,
-    ...todayStandings.map(
+    "🌟 ליגת כיתות ה'–ו' (22.12–29.12) — מצטבר שבועי:",
+    ...juniorWeekly.map(
       (s, i) =>
         `${i + 1}. כיתה ${s.className} — ממוצע ${formatAverageScore(s.avgScore)} נק' לתלמיד (${s.rawScore} נק', ${formatSolvesCount(s.solves)})`
     ),
     '',
-    '🌟 טבלה מצטברת לשבוע:',
-    ...weeklyStandings.map(
+    "🌟 ליגת כיתות ז'–ח' (24.12–31.12) — מצטבר שבועי:",
+    ...seniorWeekly.map(
       (s, i) =>
         `${i + 1}. כיתה ${s.className} — ממוצע ${formatAverageScore(s.avgScore)} נק' לתלמיד (${s.rawScore} נק', ${formatSolvesCount(s.solves)})`
     ),
@@ -4055,15 +4380,16 @@ async function copyDailySummaryForTeacher() {
   const text = lines.join('\n');
   try {
     await navigator.clipboard.writeText(text);
-    showToast('הסיכום היומי הועתק! אפשר להדביק ישירות במייל או בוואטסאפ 📋');
+    showToast('הסיכום היומי הועתק (מפוצל לפי ליגת ה׳–ו׳ וליגת ז׳–ח׳)! 📋');
   } catch {
     showToast('לא ניתן להעתיק אוטומטית בדפדפן זה — ניתן להוריד CSV במקום.');
   }
 }
 
 function addDemoClassScores() {
-  const activeDayId = getCurrentCompetitionDayId();
   CONFIG.classes.forEach((cls) => {
+    const leagueId = getLeagueForClass(cls) || 'junior';
+    const activeDayId = getCurrentCompetitionDayId(leagueId);
     const entry = ensureClassEntry(cls);
     const todaySolves = Math.floor(Math.random() * 8) + 2;
     const todayBonusSolves = Math.floor(Math.random() * (todaySolves + 1));
@@ -4211,7 +4537,7 @@ function printQrPoster() {
     <img src="${logoUrl}" alt='סמל בית ספר הראל לוד' class="school-logo" />
     <span class="kicker">בית ספר הראל לוד · כיתות ה'–ח'</span>
     <h1>שבוע השפה העברית</h1>
-    <p class="sub">22.12 – 29.12 · 7 חידות יומיות · שאלות בונוס לבית · אליפות 13 הכיתות!</p>
+    <p class="sub">ה'–ו': 22.12–29.12 · ז'–ח': 24.12–31.12 · 7 חידות יומיות · אליפות הליגות!</p>
     <div class="qr-box">${qrSvgMarkup}</div>
     <p class="cta">📱 סרקו עם מצלמת הטלפון והצטרפו לאליפות!</p>
     <p class="steps">בוחרים כיתה · מזינים שם מלא · פותרים את חידת היום וצוברים נקודות לכיתה!</p>
@@ -4622,11 +4948,21 @@ function bindEvents() {
     });
   }
 
+  // בורר מסלול חטיבות (ה'–ו' / ז'–ח') במפת המסע
+  document.querySelectorAll('#roadmap-league-switcher .league-switch-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetLeague = btn.dataset.league === 'senior' ? 'senior' : 'junior';
+      setActiveLeague(targetLeague, true);
+    });
+  });
+
   // מסך הקרנה ללוח (טלוויזיית מסדרון / לוח כיתה)
   const bannerBoardBtn = document.getElementById('banner-board-btn');
   const boardCloseBtn = document.getElementById('board-close-btn');
   const boardTabToday = document.getElementById('board-tab-today');
   const boardTabWeekly = document.getElementById('board-tab-weekly');
+  const boardLeagueJunior = document.getElementById('board-league-junior');
+  const boardLeagueSenior = document.getElementById('board-league-senior');
 
   if (bannerBoardBtn) bannerBoardBtn.addEventListener('click', openBoardMode);
   if (boardCloseBtn) boardCloseBtn.addEventListener('click', closeBoardMode);
@@ -4639,6 +4975,18 @@ function bindEvents() {
   if (boardTabWeekly) {
     boardTabWeekly.addEventListener('click', () => {
       state.boardTab = 'weekly';
+      renderBoardMode();
+    });
+  }
+  if (boardLeagueJunior) {
+    boardLeagueJunior.addEventListener('click', () => {
+      state.boardLeague = 'junior';
+      renderBoardMode();
+    });
+  }
+  if (boardLeagueSenior) {
+    boardLeagueSenior.addEventListener('click', () => {
+      state.boardLeague = 'senior';
       renderBoardMode();
     });
   }
@@ -4697,13 +5045,25 @@ function bindEvents() {
 function initApp() {
   loadStateFromStorage();
 
+  // קביעת הליגה הפעילה כברירת מחדל לפי הכיתה שנבחרה או לפי התאריך הנוכחי
+  const classLeague = getLeagueForClass(state.selectedClass);
+  if (classLeague) {
+    state.activeLeague = classLeague;
+    state.leaderboardGradeFilter = classLeague;
+  } else {
+    const todayIso = getIsraelClock().isoDate;
+    const defaultLeague = todayIso >= '2026-12-30' ? 'senior' : 'junior';
+    state.activeLeague = defaultLeague;
+    state.leaderboardGradeFilter = defaultLeague;
+  }
+
   if (IS_DAY1_PREVIEW) {
     const previewBanner = document.getElementById('preview-banner');
     if (previewBanner) previewBanner.hidden = false;
   }
 
-  // מילת היום מתחילה אוטומטית לפי היום הנוכחי של השבוע
-  state.wordIndex = (getCurrentCompetitionDayId() - 1) % CONFIG.wordsOfTheDay.length;
+  // מילת היום מתחילה אוטומטית לפי היום הנוכחי של המסלול הפעיל
+  state.wordIndex = (getCurrentCompetitionDayId(getActiveLeague()) - 1) % CONFIG.wordsOfTheDay.length;
 
   const eyebrow = document.getElementById('school-eyebrow');
   if (eyebrow) eyebrow.textContent = CONFIG.schoolSubtitle;
@@ -4726,9 +5086,11 @@ function initApp() {
   }
 
   const getScheduleSignature = () => {
-    const daysSig = CONFIG.riddles.map((_, idx) => getDayWindowState(idx).status).join(',');
-    const bonusSig = CONFIG.riddles.map((r) => getBonusWindowState(r.id).status).join(',');
-    return `${daysSig}|${bonusSig}`;
+    const league = getActiveLeague();
+    const daysSig = CONFIG.riddles.map((_, idx) => getDayWindowState(idx, league).status).join(',');
+    const bonusSig = CONFIG.riddles.map((r) => getBonusWindowState(r.id, league).status).join(',');
+    const dateSig = getIsraelClock().isoDate;
+    return `${league}|${dateSig}|${daysSig}|${bonusSig}`;
   };
   let lastScheduleSig = getScheduleSignature();
 
@@ -4740,6 +5102,8 @@ function initApp() {
       lastScheduleSig = nextSig;
       renderRoadmap();
       renderPeakDaySection();
+      renderLeaderboard();
+      renderBoardMode();
     }
   }, 30000);
 }
