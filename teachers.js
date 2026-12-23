@@ -16,13 +16,13 @@ const TEACHER_CONFIG = {
     measurementId: 'G-9P4DYV46L0',
   },
   dayDates: [
-    '2026-12-24', // יום 1 — חמישי 24.12 (08:00–22:00)
-    '2026-12-25', // יום 2 — שישי 25.12 (08:00–15:00)
-    '2026-12-27', // יום 3 — ראשון 27.12 (08:00–22:00)
-    '2026-12-28', // יום 4 — שני 28.12 (08:00–22:00)
-    '2026-12-29', // יום 5 — שלישי 29.12 (08:00–22:00)
-    '2026-12-30', // יום 6 — רביעי 30.12 (08:00–22:00)
-    '2026-12-31', // יום 7 — חמישי 31.12 (08:00–22:00)
+    '2026-12-24', // יום 1 — חמישי 24.12 (10:00–22:00)
+    '2026-12-25', // יום 2 — שישי 25.12 (10:00–15:00)
+    '2026-12-27', // יום 3 — ראשון 27.12 (10:00–22:00)
+    '2026-12-28', // יום 4 — שני 28.12 (10:00–22:00)
+    '2026-12-29', // יום 5 — שלישי 29.12 (10:00–22:00)
+    '2026-12-30', // יום 6 — רביעי 30.12 (10:00–22:00)
+    '2026-12-31', // יום 7 — חמישי 31.12 (10:00–22:00)
   ],
   classSizes: {
     "ה'1": 24,
@@ -273,7 +273,7 @@ const TEACHER_CONFIG = {
           'הגענו ליום האחרון של ליגת המורות! תודה לכל אחת ואחת שלקחה דקה בבוקר, חייכה, התייעצה בחדר המורים, הפעילה את הראש — ונתנה דוגמה אישית נהדרת לתלמידים על סקרנות ואהבה לשפה העברית.',
           'העברית שלנו נשארת צעירה, עשירה ומפתיעה בדיוק בזכות הרגעים הקטנים האלה — מילה אחת טובה, סיפור קצר, וצחוק משותף סביב השולחן בחדר המורים.',
         ],
-        highlight: 'מוזמנות לבדוק את דאשבורד הדוחות (קוד מארגנת) להפקת הודעת הסיכום ותמונת הפודיום החגיגית לחדר המורים!',
+        highlight: 'מוזמנות לבדוק את טבלת המובילות ואת הדוחות להפקת הודעת הסיכום ותמונת הפודיום החגיגית לחדר המורים!',
       },
       easy: {
         type: 'open',
@@ -440,7 +440,7 @@ function formatShortHebrewDate(isoStr) {
 function getDayWindow(dayIndex) {
   const dateStr = TEACHER_CONFIG.dayDates[dayIndex];
   const fri = isFridayIso(dateStr);
-  const openHour = 8;
+  const openHour = 10;
   const closeHour = fri ? 15 : 22;
   if (state.adminMode) return { status: 'admin', openHour, closeHour, dateStr };
   const clock = getIsraelClock();
@@ -713,11 +713,11 @@ function renderDaysGrid() {
     } else if (win.status === 'open') {
       statusHtml = `<span class="t-status t-status--open">🔥 פתוח עד ${String(win.closeHour).padStart(2, '0')}:00</span>`;
     } else if (win.status === 'admin') {
-      statusHtml = '<span class="t-status t-status--open">מצב מארגנת</span>';
+      statusHtml = '<span class="t-status t-status--open">מצב דוחות</span>';
     } else if (win.status === 'closed') {
       statusHtml = '<span class="t-status t-status--closed">נסגר — לקריאה</span>';
     } else {
-      statusHtml = '<span class="t-status t-status--upcoming">🔒 ייפתח ב-08:00</span>';
+      statusHtml = '<span class="t-status t-status--upcoming">🔒 ייפתח ב-10:00</span>';
     }
 
     btn.innerHTML = `
@@ -735,7 +735,7 @@ function renderDaysGrid() {
 
     btn.addEventListener('click', () => {
       if (win.status === 'upcoming') {
-        showToast(`${day.dayLabel} ייפתח ב-${formatShortHebrewDate(win.dateStr)} בשעה 08:00 ☕`);
+        showToast(`${day.dayLabel} ייפתח ב-${formatShortHebrewDate(win.dateStr)} בשעה 10:00 ☕`);
         return;
       }
       openDayModal(day.id);
@@ -925,10 +925,6 @@ function renderRiddlePanel(day, level) {
     <p class="riddle-q">${escapeHtml(riddle.question)}</p>
     ${!canAnswer && !solvedMeta ? '<div class="feedback feedback--err" style="margin-bottom:12px;">⏰ זמן המענה לחידה זו הסתיים — ניתן לקרוא ולהתרשם מהשאלה.</div>' : ''}
     ${inputHtml}
-    <div class="hint-row" ${solvedMeta ? 'hidden' : ''}>
-      <button type="button" class="btn btn--outline btn--sm" id="hint-btn-${level}">💡 צריכה רמז?</button>
-      <div class="hint-text" id="hint-text-${level}" hidden>${escapeHtml(riddle.hint)}</div>
-    </div>
     <div id="fb-${level}" class="feedback${solvedMeta ? ' feedback--ok' : ''}" ${solvedMeta ? '' : 'hidden'}>
       ${solvedMeta ? `✅ כל הכבוד! צברת ${solvedMeta.points} נקודות!` : ''}
     </div>
@@ -936,11 +932,6 @@ function renderRiddlePanel(day, level) {
       <strong>הידעת?</strong> ${escapeHtml(riddle.didYouKnow)}
     </div>
   `;
-
-  panel.querySelector(`#hint-btn-${level}`)?.addEventListener('click', () => {
-    const ht = panel.querySelector(`#hint-text-${level}`);
-    if (ht) ht.hidden = !ht.hidden;
-  });
 
   if (riddle.type === 'mc') {
     panel.querySelectorAll('.opt-btn').forEach((btn) => {
@@ -989,7 +980,7 @@ function handleRiddleAnswer(day, level, answer, clickedBtn) {
     if (dykEl) dykEl.hidden = false;
     submitTeacherPoints(day.id, level, pts);
     panel?.querySelectorAll('button, input').forEach((el) => {
-      if (!el.classList.contains('m-tab') && el.id !== `hint-btn-${level}`) {
+      if (!el.classList.contains('m-tab')) {
         if (el.tagName === 'BUTTON' || el.tagName === 'INPUT') el.disabled = true;
       }
     });
@@ -1000,14 +991,14 @@ function handleRiddleAnswer(day, level, answer, clickedBtn) {
       fbEl.className = 'feedback feedback--err';
       fbEl.textContent =
         riddle.type === 'open'
-          ? 'לא בדיוק... נסי שוב (אפשר ללחוץ על כפתור הרמז למעלה)!'
+          ? 'לא בדיוק... נסי תשובה אחרת!'
           : 'לא הפעם — נסי תשובה אחרת!';
       fbEl.hidden = false;
     }
   }
 }
 
-// --- 📊 דאשבורד דוחות חי למארגנת (כיתות + מורות) ---
+// --- 📊 דוחות חיים (כיתות + מורות) ---
 
 function getClassStandings(leagueId, mode = 'today') {
   const league = TEACHER_CONFIG.leagues[leagueId];
@@ -1036,7 +1027,7 @@ function buildWhatsAppSummary(tab) {
     if (!top.length) return `☕ ליגת המורות — יום ${activeDay}: עדיין ממתינות לפתרונות הראשונים!`;
     const medals = ['🥇', '🥈', '🥉'];
     const lines = top.map((t, i) => `${medals[i]} ${t.displayName} — ${t.score} נק'`);
-    return `🏆 *ליגת המורות — סיכום יום ${activeDay}!* ☕✨\n\n${lines.join('\n')}\n\nנתראה מחר ב-08:00 לחידות הבאות! 📚`;
+    return `🏆 *ליגת המורות - שבוע השפה העברית | סיכום יום ${activeDay}!* ☕✨\n\n${lines.join('\n')}\n\nנתראה מחר ב-10:00 לחידות הבאות! 📚`;
   }
 
   const league = TEACHER_CONFIG.leagues[tab];
@@ -1384,7 +1375,7 @@ function bindEvents() {
     if (val === TEACHER_CONFIG.pin) {
       document.getElementById('pin-modal').hidden = true;
       setAdminMode(true);
-      showToast('נכנסת לדאשבורד המארגנת בהצלחה! 📊');
+      showToast('נכנסת לדוחות בהצלחה! 📊');
     } else {
       const err = document.getElementById('pin-error');
       if (err) err.hidden = false;
