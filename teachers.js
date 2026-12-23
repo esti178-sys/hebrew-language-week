@@ -301,7 +301,8 @@ const TEACHER_CONFIG = {
 TEACHER_CONFIG.firebaseConfig.apiKey = '';
 
 const URL_PARAMS = new URLSearchParams(window.location.search);
-const IS_PREVIEW = URL_PARAMS.get('preview') === 'day1';
+const IS_PREVIEW_ALL = URL_PARAMS.get('preview') === 'all';
+const IS_PREVIEW = URL_PARAMS.get('preview') === 'day1' || IS_PREVIEW_ALL;
 
 const STORAGE = {
   NAME: 'harel_teacher_name_v1',
@@ -443,6 +444,7 @@ function getDayWindow(dayIndex) {
   const openHour = 10;
   const closeHour = fri ? 15 : 22;
   if (state.adminMode) return { status: 'admin', openHour, closeHour, dateStr };
+  if (IS_PREVIEW_ALL) return { status: 'open', openHour, closeHour, dateStr };
   const clock = getIsraelClock();
   if (!dateStr || clock.isoDate < dateStr) return { status: 'upcoming', openHour, closeHour, dateStr };
   if (clock.isoDate > dateStr) return { status: 'closed', openHour, closeHour, dateStr };
@@ -954,7 +956,7 @@ function handleRiddleAnswer(day, level, answer, clickedBtn) {
   const fbEl = panel?.querySelector(`#fb-${level}`);
   const dykEl = panel?.querySelector(`#dyk-${level}`);
 
-  if (!state.adminMode && !hasValidName()) {
+  if (!state.adminMode && !IS_PREVIEW && !hasValidName()) {
     showToast('רגע לפני הבדיקה — הקלידי שם פרטי ושם משפחה למעלה כדי שהניקוד יירשם על שמך! ☕');
     closeDayModal();
     document.getElementById('teacher-name-input')?.focus();
@@ -1418,7 +1420,16 @@ function bindEvents() {
 function init() {
   state.deviceId = getOrCreateDeviceId();
   if (IS_PREVIEW) {
-    document.getElementById('preview-banner').hidden = false;
+    const pb = document.getElementById('preview-banner');
+    if (pb) {
+      if (IS_PREVIEW_ALL) {
+        const badge = pb.querySelector('.top-banner__badge');
+        const msg = badge?.nextElementSibling;
+        if (badge) badge.textContent = '🧪 קישור בדיקה · כל 7 הימים פתוחים';
+        if (msg) msg.textContent = 'מצב בדיקה בלבד: אפשר לעבור על כל "דקה של עברית" ועל כל 14 החידות — הניקוד כאן אינו נשמר ואינו נספר בתחרות.';
+      }
+      pb.hidden = false;
+    }
   } else {
     state.teacherName = readStorage(STORAGE.NAME);
     try {
