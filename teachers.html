@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ליגת המורות | שבוע השפה העברית — בית ספר הראל לוד</title>
+  <meta
+    name="description"
+    content="ליגת המורות של שבוע השפה העברית בבית ספר הראל לוד: כל יום דקה של עברית, חידה קלה וחידה מאתגרת בדירוג אישי — וגם דאשבורד דוחות חי למארגנת."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230e2a47'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='%23f5c443' stroke-width='2.8'/%3E%3Ctext x='32' y='43' text-anchor='middle' fill='%23ffffff' font-family='serif' font-size='34' font-weight='bold'%3E%D7%A2%3C/text%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="teachers.css?v=20261223a" />
+</head>
+<body>
+  <!-- סרגל מצב התנסות (?preview=day1) -->
+  <div id="preview-banner" class="top-banner" hidden role="status">
+    <div class="container top-banner__inner">
+      <span class="top-banner__badge">🧪 תצוגת בדיקה · יום 1 פתוח להתנסות</span>
+      <span>כך בדיוק ייראה הדף לחדר המורים ביום חמישי 24.12! הנקודות כאן מקומיות לתצוגה בלבד ואינן נשמרות בענן.</span>
+    </div>
+  </div>
+
+  <!-- סרגל מצב מארגנת (אחרי קוד 2026) -->
+  <div id="admin-banner" class="top-banner top-banner--admin" hidden role="status">
+    <div class="container top-banner__inner">
+      <div>
+        <span class="top-banner__badge">מצב מארגנת</span>
+        <span style="margin-right:8px;">כל 7 הימים פתוחים + דאשבורד דוחות חי (כיתות + מורות) פעיל למטה.</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a href="#admin-dashboard" class="btn btn--gold btn--sm">📊 לדאשבורד הדוחות</a>
+        <button type="button" id="admin-exit-btn" class="btn btn--ghost-light btn--sm">יציאה</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- אזור פתיחה -->
+  <header class="t-hero">
+    <div class="container">
+      <nav class="t-nav" aria-label="ניווט ליגת המורות">
+        <a class="t-brand" href="teachers.html">
+          <img class="t-brand__logo" src="harel-logo.png" alt="סמל בית ספר הראל לוד" />
+          <div>
+            <div class="t-brand__title">בית ספר הראל לוד</div>
+            <div class="t-brand__sub">שבוע השפה העברית · חדר המורים</div>
+          </div>
+        </a>
+        <div class="t-nav__actions">
+          <a href="index.html" class="btn btn--ghost-light btn--sm">אתר התלמידים ←</a>
+          <button type="button" id="open-admin-btn" class="btn btn--gold btn--sm">📊 דוחות למארגנת</button>
+        </div>
+      </nav>
+
+      <div class="t-hero__content">
+        <span class="t-kicker">☕ חמישי 24.12 – חמישי 31.12 · דילוג על שבת 26.12</span>
+        <h1 class="t-hero__title">ליגת <span>המורות</span> בשפה העברית</h1>
+        <p class="t-hero__desc">
+          רגע של עברית לבוקר: בכל יום נפתחת <strong>דקה של עברית</strong> מעניינת, <strong>חידה קלה</strong> ו<strong>חידה מאתגרת</strong> — בדירוג אישי משעשע לחדר המורים! 🏆
+        </p>
+
+        <div class="t-register">
+          <div id="register-form-wrap">
+            <div class="t-register__row">
+              <input
+                type="text"
+                id="teacher-name-input"
+                class="t-input"
+                placeholder="הקלידי שם פרטי ושם משפחה..."
+                maxlength="40"
+                autocomplete="name"
+              />
+              <button type="button" id="teacher-save-btn" class="btn btn--gold">שמירה והצטרפות</button>
+            </div>
+          </div>
+          <div id="signed-in-wrap" class="t-signed-in" hidden>
+            <div>
+              <div class="t-signed-in__name" id="signed-in-name"></div>
+              <div class="t-signed-in__stats" id="signed-in-stats"></div>
+            </div>
+            <button type="button" id="teacher-change-name-btn" class="btn btn--ghost-light btn--sm">שינוי שם</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- מפת 7 הימים -->
+    <section class="t-section" id="days-section">
+      <div class="container">
+        <div class="t-section__head">
+          <div>
+            <h2 class="t-section__title">7 ימי האתגר לחדר המורים</h2>
+            <p class="t-section__desc">
+              נפתח מדי יום ב-08:00 ונסגר ב-22:00 (בשישי 25.12: 08:00–15:00). תשובה נכונה בניסיון ראשון = <strong>12 נק'</strong> · אחרי טעות = <strong>10 נק'</strong> (עד 24 נק' ליום!).
+            </p>
+          </div>
+          <span class="sync-pill" id="cloud-sync-pill">מתחבר לענן...</span>
+        </div>
+
+        <div class="t-days-grid" id="days-grid"></div>
+      </div>
+    </section>
+
+    <!-- טבלת מובילות חדר המורים (דירוג אישי) -->
+    <section class="t-section" id="leaderboard-section">
+      <div class="container">
+        <div class="t-section__head">
+          <div>
+            <h2 class="t-section__title">🏆 טבלת המובילות — דירוג אישי</h2>
+            <p class="t-section__desc">מתעדכן חי בזמן אמת בין כל הטלפונים והמחשבים בחדר המורים.</p>
+          </div>
+        </div>
+
+        <div class="t-panel">
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn is-active" id="lb-tab-today" data-tab="today">ניקוד היום</button>
+            <button type="button" class="tab-btn" id="lb-tab-weekly" data-tab="weekly">מצטבר שבועי</button>
+          </div>
+
+          <div id="lb-podium" class="podium-row"></div>
+          <div id="lb-list" class="rank-list"></div>
+          <div id="lb-empty" class="empty-state" hidden>
+            עדיין לא נרשמו פתרונות — תהיי הראשונה לפתוח את הפודיום של חדר המורים! ☕✨
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- דאשבורד דוחות חי למארגנת (נפתח עם קוד 2026) -->
+    <section class="t-section admin-section" id="admin-dashboard" hidden>
+      <div class="container">
+        <div class="t-section__head">
+          <div>
+            <h2 class="t-section__title">📊 דאשבורד דוחות והודעות יומיות למארגנת</h2>
+            <p class="t-section__desc">
+              משיכה חיה ישירות מ-Firebase — בחרי טאב כדי לראות מובילות היום, להוריד Excel, להוריד תמונת פודיום (PNG) ולהעתיק הודעת וואטסאפ מוכנה בלחיצה אחת!
+            </p>
+          </div>
+        </div>
+
+        <div class="t-panel">
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn is-active" id="admin-tab-junior" data-admin="junior">ליגת ה'–ו'</button>
+            <button type="button" class="tab-btn" id="admin-tab-senior" data-admin="senior">ליגת ז'–ח'</button>
+            <button type="button" class="tab-btn" id="admin-tab-teachers" data-admin="teachers">ליגת המורות</button>
+          </div>
+
+          <div class="admin-kpis" id="admin-kpis"></div>
+
+          <div class="admin-actions">
+            <button type="button" id="copy-wa-btn" class="btn btn--gold">📋 העתקת הודעת וואטסאפ יומית</button>
+            <button type="button" id="download-podium-btn" class="btn btn--navy">🖼️ הורדת תמונת פודיום יומית (PNG)</button>
+            <button type="button" id="export-csv-btn" class="btn btn--sky">⬇️ הורדת דוח ל-Excel (CSV)</button>
+            <button type="button" id="admin-refresh-btn" class="btn btn--outline">↻ רענון נתונים</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="report-table" id="admin-table">
+              <thead id="admin-thead"></thead>
+              <tbody id="admin-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="wa-preview">
+            <div class="wa-preview__label">👁️ תצוגה מקדימה להודעת הווטסאפ של היום (נוצרת אוטומטית מהניקוד החי):</div>
+            <pre id="wa-preview-text"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="t-footer">
+    <div class="container">
+      <div>שבוע השפה העברית · בית ספר הראל לוד · ליגת המורות (נפרדת לגמרי מאתר התלמידים)</div>
+      <div class="t-footer__links">
+        <a href="index.html" class="btn btn--outline btn--sm">חזרה לאתר התלמידים</a>
+        <button type="button" id="footer-admin-btn" class="btn btn--outline btn--sm">📊 דוחות למארגנת</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- מודאל יום יומי (דקה של עברית + חידה קלה + חידה מאתגרת) -->
+  <div id="day-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="modal-title"></h2>
+          <p class="modal-sub" id="modal-sub"></p>
+        </div>
+        <button type="button" id="modal-close-btn" class="close-btn" aria-label="סגירה">×</button>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button type="button" class="m-tab is-active" id="m-tab-story" data-mtab="story">📖 דקה של עברית</button>
+        <button type="button" class="m-tab" id="m-tab-easy" data-mtab="easy">✨ חידה קלה</button>
+        <button type="button" class="m-tab m-tab--hard" id="m-tab-hard" data-mtab="hard">🔥 חידה מאתגרת</button>
+      </div>
+
+      <div id="m-panel-story"></div>
+      <div id="m-panel-easy" hidden></div>
+      <div id="m-panel-hard" hidden></div>
+    </div>
+  </div>
+
+  <!-- מודאל קוד מארגנת (PIN 2026) -->
+  <div id="pin-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="pin-title">
+    <div class="modal-card modal-card--sm">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="pin-title">🔐 כניסה לדאשבורד המארגנת</h2>
+          <p class="modal-sub">הקלידי את קוד המורה לצפייה בדוחות ובפתיחת כל 7 הימים.</p>
+        </div>
+        <button type="button" id="pin-close-btn" class="close-btn" aria-label="סגירה">×</button>
+      </div>
+      <form id="pin-form">
+        <input
+          type="password"
+          id="pin-input"
+          class="t-input t-input--light"
+          placeholder="קוד גישה..."
+          inputmode="numeric"
+          style="width:100%; margin-bottom:10px;"
+        />
+        <p id="pin-error" style="color:#dc2626; font-weight:700; font-size:0.88rem; margin:0 0 10px;" hidden>
+          קוד שגוי — נסי שוב.
+        </p>
+        <button type="submit" class="btn btn--navy" style="width:100%;">כניסה לדוחות</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- טוסט -->
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+  <script src="teachers.js?v=20261223a"></script>
+</body>
+</html>
