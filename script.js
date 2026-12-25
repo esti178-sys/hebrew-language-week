@@ -1384,6 +1384,8 @@ function createEmptyClassRecord() {
     solves: 0,
     byDay: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 },
     solvesByDay: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 },
+    morningSolvesByDay: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 },
+    bonusSolvesByDay: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 },
   };
 }
 
@@ -1402,10 +1404,46 @@ function ensureClassEntry(cls) {
   if (!state.classScores[cls].solvesByDay) {
     state.classScores[cls].solvesByDay = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
   }
+  if (!state.classScores[cls].morningSolvesByDay) {
+    state.classScores[cls].morningSolvesByDay = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
+  }
+  if (!state.classScores[cls].bonusSolvesByDay) {
+    state.classScores[cls].bonusSolvesByDay = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
+  }
   if (typeof state.classScores[cls].solves !== 'number') {
     state.classScores[cls].solves = 0;
   }
   return state.classScores[cls];
+}
+
+// בודק אם הכיתה הגיעה לתקרת מספר התלמידים שלה לחידה זו (בוקר או בונוס בנפרד + תקרה משולבת ליום)
+function getClassDailyCapMessage(className, riddleId, isBonus = false, remoteDocData = null) {
+  if (!className || !riddleId) return null;
+  const maxStudents = getClassSize(className);
+  const localRec = state.classScores[className];
+  const combinedCount = remoteDocData
+    ? Number(remoteDocData[`solves_day_${riddleId}`]) || 0
+    : Number(localRec?.solvesByDay?.[riddleId]) || 0;
+  const morningCount = remoteDocData
+    ? Number(remoteDocData[`morning_solves_day_${riddleId}`]) || 0
+    : Number(localRec?.morningSolvesByDay?.[riddleId]) || 0;
+  const bonusCount = remoteDocData
+    ? Number(remoteDocData[`bonus_solves_day_${riddleId}`]) || 0
+    : Number(localRec?.bonusSolvesByDay?.[riddleId]) || 0;
+
+  const hasBonus = hasBonusRiddle(riddleId);
+  if (isBonus) {
+    if (bonusCount >= maxStudents || combinedCount >= maxStudents * 2) {
+      return `מכסת כיתה ${className} (${maxStudents} תלמידים) לשאלת הבונוס של יום ${riddleId} כבר הושלמה! 🎉`;
+    }
+    return null;
+  }
+
+  const combinedLimit = hasBonus ? maxStudents * 2 : maxStudents;
+  if (morningCount >= maxStudents || combinedCount >= combinedLimit) {
+    return `מכסת כיתה ${className} (${maxStudents} תלמידים) לחידת יום ${riddleId} כבר הושלמה! 🎉`;
+  }
+  return null;
 }
 
 // --- שמירה וטעינה מ-localStorage + גיבוי בעוגייה למניעת כפל ניקוד ---
@@ -1801,6 +1839,8 @@ async function initCloudSync() {
             for (let d = 1; d <= 7; d += 1) {
               fresh[cls].byDay[d] = Number(data[`day_${d}`]) || 0;
               fresh[cls].solvesByDay[d] = Number(data[`solves_day_${d}`]) || 0;
+              fresh[cls].morningSolvesByDay[d] = Number(data[`morning_solves_day_${d}`]) || 0;
+              fresh[cls].bonusSolvesByDay[d] = Number(data[`bonus_solves_day_${d}`]) || 0;
             }
           });
           latestRemoteScores = JSON.parse(JSON.stringify(fresh));
@@ -1896,7 +1936,12 @@ async function recordClassPoints({ className, riddleId, points, studentName, isB
       const devLockRef = doc(db, 'submissionLocks', `${lockPrefix}_dev_${state.deviceId}`);
       const stuLockRef = doc(db, 'submissionLocks', `${lockPrefix}_stu_${studentKey}`);
 
-      const [devSnap, stuSnap] = await Promise.all([getDoc(devLockRef), getDoc(stuLockRef)]);
+      const classDocRef = doc(db, 'classScores', className);
+      const [devSnap, stuSnap, classSnap] = await Promise.all([
+        getDoc(devLockRef),
+        getDoc(stuLockRef),
+        getDoc(classDocRef),
+      ]);
       if (devSnap.exists() || stuSnap.exists()) {
         showToast(
           isBonus
@@ -1906,13 +1951,26 @@ async function recordClassPoints({ className, riddleId, points, studentName, isB
         return;
       }
 
+      const capMsg = getClassDailyCapMessage(
+        className,
+        riddleId,
+        Boolean(isBonus),
+        classSnap.exists() ? classSnap.data() : null
+      );
+      if (capMsg) {
+        showToast(capMsg);
+        return;
+      }
+
       // נעילת המכשיר ושם התלמיד/ה ליום זה לפני זקיפת הניקוד (ללא שמירת שם גלוי במסמך הנעילה)
       await Promise.all([
         setDoc(devLockRef, { className, riddleId, isBonus: Boolean(isBonus), createdAt: serverTimestamp() }),
         setDoc(stuLockRef, { className, riddleId, isBonus: Boolean(isBonus), createdAt: serverTimestamp() }),
       ]);
 
-      const classDocRef = doc(db, 'classScores', className);
+      const splitCounterField = isBonus
+        ? `bonus_solves_day_${riddleId}`
+        : `morning_solves_day_${riddleId}`;
       await setDoc(
         classDocRef,
         {
@@ -1920,6 +1978,7 @@ async function recordClassPoints({ className, riddleId, points, studentName, isB
           solves: increment(1),
           [`day_${riddleId}`]: increment(points),
           [`solves_day_${riddleId}`]: increment(1),
+          [splitCounterField]: increment(1),
           updatedAt: serverTimestamp(),
         },
         { merge: true }
@@ -3453,6 +3512,19 @@ function handleBonusOptionSelect(riddle, bonus, chosenIndex, clickedBtn) {
     return;
   }
 
+  if (!state.teacherMode && !IS_DAY1_PREVIEW && state.selectedClass) {
+    const capMsg = getClassDailyCapMessage(state.selectedClass, riddle.id, true);
+    if (capMsg) {
+      if (feedbackEl) {
+        feedbackEl.className = 'feedback-box feedback-box--error';
+        feedbackEl.textContent = capMsg;
+        feedbackEl.hidden = false;
+      }
+      showToast(capMsg);
+      return;
+    }
+  }
+
   if (chosenIndex === bonus.correctIndex) {
     const allButtons = optionsEl.querySelectorAll('.option-btn');
     allButtons.forEach((b) => {
@@ -3618,6 +3690,19 @@ function handleOptionSelect(riddle, chosenIndex, clickedBtn) {
     if (!hasValidStudentName() && modalNameInput) modalNameInput.focus();
     showToast('רגע לפני הנקודות — הקלידו שם מלא ובחרו כיתה למעלה כדי שהניקוד יירשם פעם אחת! 🏫');
     return;
+  }
+
+  if (!state.teacherMode && !IS_DAY1_PREVIEW && state.selectedClass) {
+    const capMsg = getClassDailyCapMessage(state.selectedClass, riddle.id, false);
+    if (capMsg) {
+      if (feedbackEl) {
+        feedbackEl.className = 'feedback-box feedback-box--error';
+        feedbackEl.textContent = capMsg;
+        feedbackEl.hidden = false;
+      }
+      showToast(capMsg);
+      return;
+    }
   }
 
   if (chosenIndex === riddle.correctIndex) {
