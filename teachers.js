@@ -1156,7 +1156,8 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function downloadDailyPodiumPng() {
+function downloadPodiumPng(mode = 'today') {
+  const isWeekly = mode === 'weekly';
   const tab = state.adminTab;
   let title = '';
   let items = [];
@@ -1164,16 +1165,20 @@ function downloadDailyPodiumPng() {
 
   if (tab === 'teachers') {
     activeDay = getCurrentDayId(TEACHER_CONFIG.dayDates);
-    title = `אלופות חדר המורים · יום ${activeDay}`;
-    items = getSortedTeacherStandings('today')
+    title = isWeekly
+      ? 'מובילות חדר המורים · מצטבר שבועי'
+      : `אלופות חדר המורים · יום ${activeDay}`;
+    items = getSortedTeacherStandings(isWeekly ? 'weekly' : 'today')
       .filter((x) => x.score > 0)
       .slice(0, 6)
       .map((x) => ({ name: x.displayName, value: x.score, label: `${x.score} נק'`, sub: `${x.solves} פתרונות` }));
   } else {
     const league = TEACHER_CONFIG.leagues[tab];
     activeDay = getCurrentDayId(league.dayDates);
-    title = `אלופי יום ${activeDay} · ליגת ${league.label}`;
-    items = getClassStandings(tab, 'today').map((c) => ({
+    title = isWeekly
+      ? `מצטבר שבועי · ליגת ${league.label}`
+      : `אלופי יום ${activeDay} · ליגת ${league.label}`;
+    items = getClassStandings(tab, isWeekly ? 'weekly' : 'today').map((c) => ({
       name: `כיתה ${c.className}`,
       value: c.avg,
       label: `${fmtAvg(c.avg)} נק' לתלמיד`,
@@ -1182,7 +1187,7 @@ function downloadDailyPodiumPng() {
   }
 
   if (!items.length) {
-    showToast('אין עדיין נתונים ליום זה להפקת תמונת פודיום.');
+    showToast(isWeekly ? 'אין עדיין נתונים מצטברים להפקת תמונת פודיום.' : 'אין עדיין נתונים ליום זה להפקת תמונת פודיום.');
     return;
   }
 
@@ -1278,9 +1283,17 @@ function downloadDailyPodiumPng() {
 
   const a = document.createElement('a');
   a.href = canvas.toDataURL('image/png');
-  a.download = `podium-${tab}-day${activeDay}.png`;
+  a.download = isWeekly ? `podium-${tab}-weekly.png` : `podium-${tab}-day${activeDay}.png`;
   a.click();
-  showToast('תמונת הפודיום (1920×1080) הורדה בהצלחה! 🖼️');
+  showToast(
+    isWeekly
+      ? 'תמונת הפודיום השבועית (מצטבר · 1920×1080) הורדה בהצלחה! 🏆'
+      : 'תמונת הפודיום היומית (1920×1080) הורדה בהצלחה! 🖼️'
+  );
+}
+
+function downloadDailyPodiumPng() {
+  return downloadPodiumPng('today');
 }
 
 // --- מצב מארגנת (PIN 2026) ---
@@ -1401,7 +1414,8 @@ function bindEvents() {
       showToast('לא ניתן להעתיק אוטומטית — סמני את הטקסט בתיבה למטה והעתיקי.');
     }
   });
-  document.getElementById('download-podium-btn')?.addEventListener('click', downloadDailyPodiumPng);
+  document.getElementById('download-podium-btn')?.addEventListener('click', () => downloadPodiumPng('today'));
+  document.getElementById('download-weekly-podium-btn')?.addEventListener('click', () => downloadPodiumPng('weekly'));
   document.getElementById('export-csv-btn')?.addEventListener('click', exportAdminCsv);
   document.getElementById('admin-refresh-btn')?.addEventListener('click', () => {
     renderAdminDashboard();
